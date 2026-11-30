@@ -27,3 +27,7 @@ test('every quote has a source, balanced brackets, and reads back whole', () => 
     assert.equal(parseQuote(q.text).map((p) => p.text).join(''), plainQuote(q.text));
   }
 });
+
+test('every quote hides at least one word behind the runes', () => {
+  for (const q of QUOTES) assert.ok(parseQuote(q.text).some((p) => p.hidden), `${q.source} has nothing redacted`);
+});
