@@ -23,8 +23,9 @@ export function SyncButton() {
         className={`btn small ${s.state === 'error' ? 'ghost danger' : 'quiet'}`}
         onClick={() => setOpen(true)}
         title={s.state === 'error' ? s.message : 'Sync across devices'}
+        aria-label={label}
       >
-        {s.state === 'error' ? '⚠︎' : '☁︎'} {label}
+        <span aria-hidden>{s.state === 'error' ? '⚠︎' : '☁︎'}</span> <span className="sync-label">{label}</span>
       </button>
       {open ? <SyncDialog onClose={() => setOpen(false)} /> : null}
     </>

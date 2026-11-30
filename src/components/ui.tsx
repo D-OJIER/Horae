@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { VIEW_REALMS } from '../domain/rules';
 import { REALMS } from '../realms';
 import { useHorae } from '../context';
@@ -16,7 +16,11 @@ export function Header({ index, title, subtitle }: { index: string; title: strin
           <p className="kicker">
             <span>{index}</span> {REALMS[realm].name}
           </p>
-          <h1 className="title" data-text={title}>
+          <h1
+            className="title"
+            data-text={title}
+            style={{ '--chars': Math.max(...title.split(/\s+/).map((w) => w.length)) } as CSSProperties}
+          >
             {title}
           </h1>
           <p className="subtitle">{subtitle}</p>

@@ -16,7 +16,11 @@ export function Heatmap({ threads }: { threads: Thread[] }) {
       <p style={{ margin: 0 }}>
         {worst.n === 0
           ? 'No planned hour has fallen yet. Threads with a Hora show up here when they descend.'
-          : `Threads die most on ${WEEKDAY_NAMES[worst.d]}s at ${formatHora(worst.h)} (${worst.n}).`}
+          : (
+            <>
+              Threads die most on {WEEKDAY_NAMES[worst.d]}s at <span className="nowrap">{formatHora(worst.h)}</span> ({worst.n}).
+            </>
+          )}
       </p>
       <div className="heatmap" role="img" aria-label="Missed threads by weekday and hour">
         <span />
