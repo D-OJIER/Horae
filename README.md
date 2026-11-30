@@ -12,7 +12,24 @@ The look follows the Mythic Interface brief in [DESIGN.md](DESIGN.md).
 
 It is a static React app (Vite + TypeScript) with no server of its own. Threads are saved in your browser, and can optionally sync across devices through a secret GitHub Gist in your own account.
 
-## Run it locally
+## The names
+
+| In Horae | Means | Where it comes from |
+| --- | --- | --- |
+| **Horae** | The app | The Horae (Greek *Hōrai*, "hours, seasons") were the goddesses of the seasons and the hours, keepers of the right time for everything. The word gives us *hour*. |
+| **Thread** | A task | The three Fates spun, measured and cut the thread of every life. Here every task is a thread. |
+| **Spin** | Add a task | Clotho, the Fate who spins the thread. |
+| **Measure** | Give it a month, a day or an hour | Lachesis, the Fate who measures it. |
+| **Cut** | Complete it | Atropos, the Fate who cuts it. A cut thread is a finished one. |
+| **Labour** | A goal for the month, made of threads | The twelve Labours of Heracles. |
+| **Season · Dawn · Hora** | Month, day and hour views | The Horae's own measures of time. |
+| **Rites** | Weekly habits | What is performed again and again. |
+| **Odyssey · Olympus · Underworld · Chaos** | In progress · done · failed · everything | The journey still under way, the home of the gods, the land of the dead, and the void before all things. |
+| **Charon** | The morning review of missed tasks | The ferryman who carries souls across the river Styx. |
+| **Crossing coins** (● 2×) | How many times a task was carried back | The coin paid to Charon for the crossing. |
+| **Lethe** | Let a task go without guilt | The river of forgetting. |
+
+
 
 ```sh
 npm install

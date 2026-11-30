@@ -44,7 +44,7 @@ Intentionally art-directed. Recognisable without its logo. Alive without distrac
 
 | Element | Choice |
 |---|---|
-| Signature visual | **The Horologion** (`src/components/Horologion.tsx`): an SVG astrolabe with three counter-rotating rings (12 months, the days of this month, 24 hours), a hexagram of sacred geometry and a spun thread spiral. The ring of the current view is lit, the current month/day/hour are marked, it tilts toward the pointer and turns with scroll. In the Underworld it flips upside down; in Chaos its rings spin. |
+| Signature visual | **The Horologion** (`src/components/Horologion.tsx`): an SVG astrolabe with three counter-rotating rings (12 months, the days of this month, 24 hours), a hexagram of sacred geometry and a spun thread spiral. It is a working clock: a 24-hour dial with midnight at the top, hour and minute hands, a seconds bead on a ring of sixty marks and the time at its centre, with the current month and day marked on the outer rings. The ring of the current view is lit and it tilts toward the pointer. In the Underworld it moves to the left; in Chaos its rings spin, but the hands keep the real time. |
 | Type | **Archivo** at its narrowest width and heaviest weight for skewed, layered display titles; **Cormorant Garamond** italic for oracle-voiced subtitles; Archivo with tabular numbers for everything else. |
 | Surfaces | Bone paper with grain noise (Olympus) or ink-black (Underworld). 2px ink borders, hard offset shadows, zero radii, parallelogram clip-paths. No gradients, no glass. |
 | Theme | Light (bone paper, ink) and dark (ink, bone) are a switch of their own, apart from the realms. |
