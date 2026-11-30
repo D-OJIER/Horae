@@ -203,7 +203,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
   --per-char: 0.58; --max-size: 148px;
   position: relative; isolation: isolate; margin: 10px 0 0;
   font-family: var(--display); font-weight: 900; font-stretch: 62%;
-  font-size: min(var(--max-size), calc(100cqi / (var(--chars, 6) * var(--per-char) + 0.35)));
+  /* Also capped by the screen's height, so a phone on its side keeps room for content. */
+  font-size: min(var(--max-size), calc(100cqi / (var(--chars, 6) * var(--per-char) + 0.35)), 24svh);
   line-height: 0.8; letter-spacing: -1px;
   text-transform: uppercase; overflow-wrap: normal; word-break: keep-all; hyphens: none; white-space: nowrap;
   transform: skewX(var(--skew)) rotate(-1.5deg); transform-origin: left bottom;
@@ -304,7 +305,7 @@ input:invalid { border-color: var(--danger); }
 }
 .labour h3 {
   margin: 0; font: 900 30px/0.95 var(--display); font-stretch: 65%; text-transform: uppercase;
-  transform: skewX(var(--skew)); transform-origin: left;
+  word-spacing: 0.14em; transform: skewX(var(--skew)); transform-origin: left;
 }
 .labour h3.cut { text-decoration: line-through 3px; color: var(--muted); }
 .progress { height: 14px; border: 2px solid var(--line); background: var(--surface-alt); overflow: hidden; }
@@ -367,6 +368,8 @@ input:invalid { border-color: var(--danger); }
 .tray-inner {
   max-width: 760px; margin: 0 auto 0 max(0px, calc((100vw - 760px) * 0.22));
   padding: 12px 16px; display: grid; gap: 10px;
+  /* On a short screen (a phone on its side) the tray scrolls instead of covering the hours. */
+  max-height: 38svh; overflow-y: auto;
 }
 .drag-chip {
   touch-action: none; user-select: none; cursor: grab; padding: 8px 12px;
@@ -402,7 +405,7 @@ dialog.sheet::backdrop {
 .sheet form { padding: 22px; display: grid; gap: 14px; }
 .sheet h2 {
   margin: 0; font: 900 34px/0.9 var(--display); font-stretch: 62%; text-transform: uppercase;
-  transform: skewX(var(--skew)); transform-origin: left;
+  word-spacing: 0.14em; transform: skewX(var(--skew)); transform-origin: left;
 }
 .field-label { color: var(--muted); font: 800 11px var(--display); text-transform: uppercase; letter-spacing: 2px; }
 .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
@@ -411,7 +414,7 @@ dialog.sheet::backdrop {
 /* ---- Charon --------------------------------------------------------------- */
 .charon { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg); }
 .charon .page { padding-bottom: 120px; }
-.charon .title { font-size: clamp(40px, 11vw, 96px); white-space: normal; text-wrap: balance; }
+.charon .title { font-size: clamp(40px, 11vw, 96px); white-space: normal; text-wrap: balance; word-spacing: 0.12em; }
 .river { position: relative; height: 140px; overflow: hidden; margin: 18px -16px; }
 .river .water { position: absolute; left: 0; bottom: 0; width: 200%; height: 46px; animation: tide 9s linear infinite; }
 .river .water path { fill: #1a2440; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }

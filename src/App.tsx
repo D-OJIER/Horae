@@ -45,6 +45,9 @@ function Shell() {
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0b10' : '#ece6da');
     document.documentElement.style.colorScheme = theme;
+    // What shows past the page edges (iOS overscroll, under the browser's toolbars) matches the theme.
+    document.documentElement.style.backgroundColor = theme === 'dark' ? '#0c0b10' : '#ece6da';
+    document.body.style.backgroundColor = theme === 'dark' ? '#0c0b10' : '#ece6da';
   }, [theme]);
 
   return (
