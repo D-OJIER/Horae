@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useHorae } from '../context';
-import { lastDayOfMonth, monthOf, parseDay } from '../domain/time';
 
 export type HoroView = 'season' | 'dawn' | 'hora' | 'rites';
 
 const TAU = Math.PI * 2;
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 /** Point on a circle; angle 0 is twelve o'clock, clockwise. */
 const pt = (r: number, a: number) => [r * Math.sin(a), -r * Math.cos(a)] as const;
 const f = (n: number) => n.toFixed(2);
@@ -22,30 +20,19 @@ function tick(r0: number, r1: number, a: number): string {
   return `M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}`;
 }
 
-// The thread Clotho spins: an Archimedean spiral wound from the centre outward.
-const SPIRAL = (() => {
-  const turns = 5;
-  const steps = 220;
-  let d = '';
-  for (let i = 0; i <= steps; i++) {
-    const a = (i / steps) * turns * TAU;
-    const [x, y] = pt(6 + (i / steps) * 70, a);
-    d += `${i === 0 ? 'M' : 'L'}${f(x)} ${f(y)}`;
-  }
-  return d;
-})();
+/** A full circle starting at twelve o'clock and running clockwise, so dashes measure progress. */
+const fromTop = (r: number) => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}`;
 
 const triangle = (r: number, rot: number) =>
   [0, 1, 2].map((i) => pt(r, rot + (i * TAU) / 3).map(f).join(' ')).join('L');
 
-/** The wall-clock time, ticking every second (every minute when motion is reduced). */
+/** The wall-clock time, ticking on the real second (every minute when motion is reduced). */
 function useClock(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = reduced ? 60_000 : 1000;
     let id = 0;
-    // Line the ticks up with the real second (or minute) boundary.
     const tick = () => {
       setNow(new Date());
       id = window.setTimeout(tick, step - (Date.now() % step));
@@ -56,20 +43,46 @@ function useClock(): Date {
   return now;
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
+// Ring radii, outermost first.
+const R_SEC = 186;
+const R_MIN = 152;
+const R_HOUR = 118;
+const R_HALF = 84;
+
+/** The sun for the morning half of the day: a disc with eight turning rays. */
+const SUN = (
+  <g className="sun">
+    <circle r="16" />
+    <g className="rays">
+      {Array.from({ length: 8 }, (_, i) => (
+        <path key={i} d={tick(24, 36, (i * TAU) / 8)} />
+      ))}
+    </g>
+  </g>
+);
+/** The crescent for the evening half, rocking slowly. */
+const MOON = (
+  <g className="moon">
+    <path d="M10 -26A28 28 0 1 0 10 26A21 21 0 1 1 10 -26Z" />
+    <circle r="2.4" cx="-34" cy="-18" className="star" />
+    <circle r="1.8" cx="30" cy="22" className="star" />
+  </g>
+);
 
 /**
- * The Horologion: Horae's signature object, and a working clock. Three rings for month,
- * day and hour (the ring of the current view is lit); a 24-hour dial with midnight at the top,
- * an hour hand, a minute hand on a ring of sixty marks, and a bead that steps round with the
- * seconds. It tilts toward the pointer.
+ * The Horologion: Horae's signature object, a clock drawn as four rings with no numbers.
+ * From the outside in: sixty seconds filling round, an arc sweeping through the minutes,
+ * twelve hour segments lighting up, and the half of the day (morning or evening), with a
+ * sun or a crescent at the centre. It tilts toward the pointer.
  */
 export function Horologion({ view }: { view: HoroView }) {
-  const { today, realm } = useHorae();
+  const { realm } = useHorae();
   const now = useClock();
   const hour = now.getHours();
   const minute = now.getMinutes();
   const second = now.getSeconds();
+  const pm = hour >= 12;
+  const hour12 = hour % 12;
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -83,13 +96,10 @@ export function Horologion({ view }: { view: HoroView }) {
       el.style.setProperty('--px', f(px));
       el.style.setProperty('--py', f(py));
     };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
     const onPointer = (e: PointerEvent) => {
       px = (e.clientX / window.innerWidth) * 2 - 1;
       py = (e.clientY / window.innerHeight) * 2 - 1;
-      queue();
+      if (!frame) frame = requestAnimationFrame(paint);
     };
     window.addEventListener('pointermove', onPointer, { passive: true });
     return () => {
@@ -98,88 +108,68 @@ export function Horologion({ view }: { view: HoroView }) {
     };
   }, []);
 
-  const d = parseDay(today);
-  const month = d.getMonth();
-  const date = d.getDate();
-  const daysInMonth = parseDay(lastDayOfMonth(monthOf(today))).getDate();
-  const gap = 0.05;
+  const gap = 0.045;
 
   return (
-    <div ref={ref} className="horologion" data-view={view} data-realm={realm} aria-hidden>
+    <div ref={ref} className="horologion" data-view={view} data-realm={realm} data-half={pm ? 'pm' : 'am'} aria-hidden>
       <svg viewBox="-200 -200 400 400">
         <g className="face">
-          {/* Season: twelve months */}
-          <g className="ring ring-season" data-lit={view === 'season' || view === 'rites'}>
-            <circle r="194" className="hair" />
-            {ROMAN.map((n, i) => {
-              const a0 = (i * TAU) / 12 + gap;
-              const a1 = ((i + 1) * TAU) / 12 - gap;
-              const [tx, ty] = pt(166, (i + 0.5) * (TAU / 12));
-              return (
-                <g key={n} className={i === month ? 'now' : undefined}>
-                  <path d={arc(182, a0, a1)} className="seg" />
-                  <text x={f(tx)} y={f(ty)} transform={`rotate(${(i + 0.5) * 30} ${f(tx)} ${f(ty)})`}>
-                    {n}
-                  </text>
-                </g>
-              );
-            })}
+          {/* Sacred geometry behind the rings. */}
+          <g className="geometry">
+            <path d={`M${triangle(R_HOUR - 6, 0)}Z`} />
+            <path d={`M${triangle(R_HOUR - 6, Math.PI)}Z`} />
           </g>
-          {/* Dawn: the days of this month */}
-          <g className="ring ring-dawn" data-lit={view === 'dawn' || view === 'rites'}>
-            <circle r="148" className="hair" />
-            {Array.from({ length: daysInMonth }, (_, i) => (
+
+          {/* Seconds: sixty ticks fill round the minute; a bead marks the current one. */}
+          <g className="ring ring-sec">
+            {Array.from({ length: 60 }, (_, s) => (
               <path
-                key={i}
-                d={tick(i + 1 === date ? 122 : 136, 148, (i * TAU) / daysInMonth)}
-                className={i + 1 === date ? 'tick now' : i % 7 === 0 ? 'tick major' : 'tick'}
+                key={s}
+                d={tick(s % 5 === 0 ? R_SEC - 12 : R_SEC - 7, R_SEC, (s * TAU) / 60)}
+                className={s < second ? 'tick past' : s === second ? 'tick now' : 'tick'}
               />
             ))}
-            <circle r="5" cx={f(pt(114, ((date - 1) * TAU) / daysInMonth)[0])} cy={f(pt(114, ((date - 1) * TAU) / daysInMonth)[1])} className="bead" />
+            <path d={`M0 ${-R_SEC - 7}l5 -9h-10Z`} className="index" transform={`rotate(${second * 6})`} />
           </g>
-          {/* Hora: a 24-hour dial, midnight at the top, noon at the bottom */}
-          <g className="ring ring-hora" data-lit={view === 'hora' || view === 'rites'}>
-            <circle r="100" className="hair" />
-            {Array.from({ length: 24 }, (_, h) => (
-              <path key={h} d={tick(h % 6 === 0 ? 84 : 92, 100, (h * TAU) / 24)} className={h === hour ? 'tick now' : 'tick'} />
+
+          {/* Minutes: an arc sweeping clockwise from the top, over a faint track of sixty marks. */}
+          <g className="ring ring-min">
+            <circle r={R_MIN} className="track" />
+            {Array.from({ length: 12 }, (_, m) => (
+              <path key={m} d={tick(R_MIN - 9, R_MIN + 9, (m * TAU) / 12)} className="tick major" />
             ))}
-            {[0, 6, 12, 18].map((h) => {
-              const [x, y] = pt(72, (h * TAU) / 24);
-              return (
-                <text key={h} x={f(x)} y={f(y)} className="hour-label">
-                  {h === 0 ? 24 : h}
-                </text>
-              );
-            })}
-          </g>
-          {/* Sixty minutes, between the hour dial and the days */}
-          <g className="minutes">
-            {Array.from({ length: 60 }, (_, m) => (
-              <path key={m} d={tick(m % 5 === 0 ? 106 : 109, 113, (m * TAU) / 60)} className={m % 5 === 0 ? 'tick major' : 'tick'} />
-            ))}
-          </g>
-          {/* Sacred geometry and the spun thread */}
-          <g className="geometry">
-            <path d={`M${triangle(100, 0)}Z`} />
-            <path d={`M${triangle(100, Math.PI)}Z`} />
-            <circle r="50" />
-          </g>
-          <path d={SPIRAL} className="thread-spiral" />
-          {/* The hands always tell the real time, whatever the rings are doing. */}
-          <g className="hands">
-            <path d={tick(-10, 78, ((hour + minute / 60) * TAU) / 24)} className="hand hour" />
-            <path d={tick(-14, 132, ((minute + second / 60) * TAU) / 60)} className="hand minute" />
+            <path
+              d={fromTop(R_MIN)}
+              pathLength={3600}
+              className="sweep"
+              style={{ strokeDasharray: `${minute * 60 + second} 3600` }}
+            />
             <circle
-              r="3.5"
-              cx={f(pt(116.5, (second * TAU) / 60)[0])}
-              cy={f(pt(116.5, (second * TAU) / 60)[1])}
-              className="second"
+              r="5"
+              cx={f(pt(R_MIN, ((minute + second / 60) * TAU) / 60)[0])}
+              cy={f(pt(R_MIN, ((minute + second / 60) * TAU) / 60)[1])}
+              className="bead"
             />
           </g>
-          <circle r="6" className="core" />
-          <text y="30" className="readout">
-            {pad(hour)}:{pad(minute)}
-          </text>
+
+          {/* Hours: twelve segments; those passed this half-day are drawn, the current one lit. */}
+          <g className="ring ring-hour">
+            {Array.from({ length: 12 }, (_, h) => (
+              <path
+                key={h}
+                d={arc(R_HOUR, (h * TAU) / 12 + gap, ((h + 1) * TAU) / 12 - gap)}
+                className={h < hour12 ? 'seg past' : h === hour12 ? 'seg now' : 'seg'}
+              />
+            ))}
+          </g>
+
+          {/* Morning or evening: the ring's two halves, the current one lit, and its sign at the centre. */}
+          <g className="ring ring-half">
+            <path d={arc(R_HALF, gap, Math.PI - gap)} className={pm ? 'half' : 'half now'} />
+            <path d={arc(R_HALF, Math.PI + gap, TAU - gap)} className={pm ? 'half now' : 'half'} />
+            <circle r={R_HALF - 14} className="track" />
+          </g>
+          <g className="sign">{pm ? MOON : SUN}</g>
         </g>
       </svg>
     </div>

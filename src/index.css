@@ -140,48 +140,36 @@ a { color: var(--accent); text-underline-offset: 3px; }
 /* On narrow screens it sits behind the header, so it steps back. */
 @media (max-width: 700px) {
   .horologion { opacity: 0.45; }
-  .horologion .readout { opacity: 0.6; }
 }
 .horologion svg {
   width: 100%; height: 100%; overflow: visible;
   transition: transform 1.1s var(--ease-cut);
 }
 .horologion * { fill: none; stroke: var(--text); vector-effect: non-scaling-stroke; }
-.horologion .ring { opacity: 0.22; transition: opacity 0.6s, transform 0.2s linear; }
-.horologion .ring[data-lit='true'] { opacity: 1; }
-/* Rites span every scale, so all rings wake, but quietly, behind the sheet. */
-.horologion[data-view='rites'] .ring[data-lit='true'] { opacity: 0.45; }
-.horologion .hair { stroke-width: 1; stroke-dasharray: 2 5; }
-.horologion .seg { stroke-width: 10; }
-.horologion .now .seg, .horologion .tick.now { stroke: var(--accent); }
-.horologion .ring[data-lit='true'] .seg { stroke-width: 14; }
-.horologion text {
-  fill: var(--text); stroke: none; font: 800 11px var(--display); font-stretch: 70%;
-  text-anchor: middle; dominant-baseline: middle; letter-spacing: 1px;
-}
-.horologion .now text { fill: var(--accent); }
-.horologion .tick { stroke-width: 1.5; }
-.horologion .tick.major { stroke-width: 3; }
-.horologion .tick.now { stroke-width: 5; }
-.horologion .hand { stroke: var(--text); stroke-linecap: square; }
-.horologion .hand.hour { stroke-width: 6; }
-.horologion .hand.minute { stroke-width: 2.5; stroke: var(--accent); }
-.horologion .second { fill: var(--accent); stroke: none; }
-.horologion .minutes { opacity: 0.45; }
-.horologion .minutes .tick { stroke-width: 1; }
-.horologion .minutes .tick.major { stroke-width: 2; }
-.horologion .hour-label { font-size: 12px; opacity: 0.8; }
-.horologion .readout {
-  fill: var(--text); font: 900 22px var(--display); font-stretch: 70%; letter-spacing: 1px;
-  text-anchor: middle; dominant-baseline: hanging; font-variant-numeric: tabular-nums;
-}
-.horologion .bead { fill: var(--accent); stroke: none; }
-.horologion .geometry { opacity: 0.35; stroke-width: 1; animation: turn 160s linear infinite; }
-.horologion .thread-spiral {
-  stroke: var(--accent); stroke-width: 1.5; opacity: 0.85;
-  stroke-dasharray: 6 10; animation: spinning 14s linear infinite;
-}
-.horologion .core { fill: var(--accent); stroke: var(--text); stroke-width: 2; }
+/* Four rings, no numbers: seconds, minutes, hours, and the half of the day. */
+.horologion .tick { stroke-width: 1.5; opacity: 0.22; }
+.horologion .tick.major { opacity: 0.6; stroke-width: 2.5; }
+.horologion .ring-sec .tick.past { opacity: 0.95; stroke-width: 2.2; }
+.horologion .ring-sec .tick.now { stroke: var(--accent); stroke-width: 4; opacity: 1; }
+.horologion .index { fill: var(--accent); stroke: none; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.horologion .track { stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.5; }
+/* The sweep is drawn with pathLength dashes, which must scale with the drawing: no non-scaling stroke here. */
+.horologion .sweep { stroke: var(--accent); stroke-width: 6; stroke-linecap: butt; vector-effect: none; transition: stroke-dasharray 1s linear; }
+.horologion .bead { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.horologion .seg { stroke-width: 12; opacity: 0.16; }
+.horologion .seg.past { opacity: 0.75; }
+.horologion .seg.now { stroke: var(--accent); opacity: 1; stroke-width: 16; animation: hour-pulse 3s ease-in-out infinite; }
+.horologion .half { stroke-width: 6; opacity: 0.18; }
+.horologion .half.now { stroke: var(--accent); opacity: 1; }
+.horologion .sign * { stroke: var(--accent); stroke-width: 2.5; }
+.horologion .sun .rays { animation: turn 40s linear infinite; }
+.horologion .sun circle { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+.horologion .moon { animation: rock 8s ease-in-out infinite; }
+.horologion .moon > path { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+.horologion .moon .star { fill: var(--accent); stroke: none; animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.horologion .geometry { opacity: 0.25; stroke-width: 1; animation: turn 160s linear infinite; }
+@keyframes hour-pulse { 50% { opacity: 0.6; } }
+@keyframes rock { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes spinning { to { stroke-dashoffset: -320; } }
 
@@ -579,9 +567,8 @@ dialog.sheet::backdrop {
 .app[data-realm='chaos'] .title { animation: tremble 4s steps(1) infinite; }
 .app[data-realm='chaos'] .title::before { transform: translate(0.08em, 0.03em); }
 .app[data-realm='chaos'] .section-title:nth-of-type(odd) { rotate: -2deg; }
-.app[data-realm='chaos'] .horologion .ring-season { animation: turn 50s linear infinite; }
-.app[data-realm='chaos'] .horologion .ring-dawn { animation: turn 36s linear infinite reverse; }
-.app[data-realm='chaos'] .horologion .ring-hora { animation: turn 20s linear infinite; }
+/* In Chaos the geometry runs wild behind the rings; the rings themselves keep true time. */
+.app[data-realm='chaos'] .horologion .geometry { animation-duration: 12s; opacity: 0.4; }
 @keyframes tremble {
   0%, 88%, 100% { translate: 0 0; }
   90% { translate: 3px -2px; }
@@ -656,11 +643,11 @@ dialog.sheet::backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   .shard, .cracks path { animation: none !important; }
-  .glyph *, .app[data-realm='chaos'] .title, .app[data-realm='chaos'] .horologion .ring { animation: none !important; }
+  .glyph *, .app[data-realm='chaos'] .title, .app[data-realm='chaos'] .horologion .geometry { animation: none !important; }
   .seal { display: none; }
   dialog.sheet, .tabbar a[aria-current='page']::before, .sheet-row .cell.kept { animation: none; }
-  .horologion, .horologion svg, .horologion .ring { transition: none; }
-  .horologion .geometry, .horologion .thread-spiral, .river .water, .ferry, .ferry .boat { animation: none; }
+  .horologion, .horologion svg, .horologion .sweep, .horologion .index { transition: none; }
+  .horologion .geometry, .horologion .sign *, .horologion .seg.now, .river .water, .ferry, .ferry .boat { animation: none; }
   .ferry { left: 40%; }
   .btn, .chip, .thread { transition: none; }
 }
