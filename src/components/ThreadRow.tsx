@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { needsCouncil, threadState } from '../domain/rules';
-import { formatHora } from '../domain/time';
+import { formatHora, parseDay } from '../domain/time';
 import { CROSSING_LIMIT, type Thread } from '../domain/types';
 import { useHorae } from '../context';
+
+const shortDay = (d: string) => parseDay(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
 /** Crossing coins: one ● per time Charon carried it. */
 export function Coins({ n }: { n: number }) {
@@ -103,7 +105,7 @@ export function ThreadRow({ thread, showDate }: { thread: Thread; showDate?: boo
   const isCut = thread.cutAt !== null;
   const meta = [
     thread.horaSlot !== null ? formatHora(thread.horaSlot) : null,
-    showDate ? (thread.date ?? 'No deadline') : null,
+    showDate ? (thread.date ? shortDay(thread.date) : 'No deadline') : null,
   ].filter(Boolean);
 
   return (
@@ -122,7 +124,16 @@ export function ThreadRow({ thread, showDate }: { thread: Thread; showDate?: boo
         ) : null}
         <button className={`thread-title${isCut ? ' cut' : ''}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {thread.title}
-          {meta.length > 0 ? <span className="thread-meta">{meta.join(' · ')}</span> : null}
+          {meta.length > 0 ? (
+            <span className="thread-meta">
+              {meta.map((m, i) => (
+                <span key={i} className="nowrap">
+                  {i > 0 ? ' · ' : ''}
+                  {m}
+                </span>
+              ))}
+            </span>
+          ) : null}
         </button>
         <Coins n={thread.crossings} />
       </div>

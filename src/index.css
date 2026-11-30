@@ -178,7 +178,14 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .header { display: grid; gap: 14px; margin-bottom: 10px; }
 .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .header-top .btn { flex: none; margin-top: 4px; }
-.heading { min-width: 0; }
+.heading { flex: 1; min-width: 0; container-type: inline-size; }
+.nowrap { white-space: nowrap; }
+.kicker { max-width: 100%; white-space: nowrap; }
+/* On narrow phones the header tools give the title room: Sync shows only its cloud. */
+@media (max-width: 440px) {
+  .sync-label { display: none; }
+  .header-tools { gap: 6px; }
+}
 .kicker {
   display: inline-flex; align-items: center; gap: 8px; margin: 0;
   background: var(--text); color: var(--bg); padding: 4px 12px 4px 8px;
@@ -190,10 +197,15 @@ a { color: var(--accent); text-underline-offset: 3px; }
   align-self: stretch; display: grid; place-items: center;
 }
 .title {
+  /* The title fills its column and never breaks inside a word: the size comes from the column's
+     width (container units), the longest word's letter count (--chars, set by the header) and
+     how wide the face runs per letter (--per-char), with room for the slant and the shadow. */
+  --per-char: 0.58; --max-size: 148px;
   position: relative; isolation: isolate; margin: 10px 0 0;
   font-family: var(--display); font-weight: 900; font-stretch: 62%;
-  font-size: clamp(64px, 19vw, 148px); line-height: 0.8; letter-spacing: -1px;
-  text-transform: uppercase; overflow-wrap: anywhere;
+  font-size: min(var(--max-size), calc(100cqi / (var(--chars, 6) * var(--per-char) + 0.35)));
+  line-height: 0.8; letter-spacing: -1px;
+  text-transform: uppercase; overflow-wrap: normal; word-break: keep-all; hyphens: none; white-space: nowrap;
   transform: skewX(var(--skew)) rotate(-1.5deg); transform-origin: left bottom;
 }
 /* Layered type: the title's accent shadow, offset like a misregistered print. */
@@ -336,7 +348,8 @@ input:invalid { border-color: var(--danger); }
   width: 78px; flex: none; color: var(--muted); padding: 6px 0 0 8px;
   font: 800 13px/1 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.5px;
 }
-.slot.now .slot-time { color: var(--accent); font-size: 15px; }
+.slot.now .slot-time { color: var(--accent); font-size: 14px; }
+.slot-time { white-space: nowrap; }
 .slot-body { flex: 1; display: grid; gap: 6px; align-content: start; }
 .slot-hint { color: var(--accent); font: 800 12px var(--display); text-transform: uppercase; letter-spacing: 1.5px; padding-top: 6px; }
 .placed {
@@ -398,7 +411,7 @@ dialog.sheet::backdrop {
 /* ---- Charon --------------------------------------------------------------- */
 .charon { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg); }
 .charon .page { padding-bottom: 120px; }
-.charon .title { font-size: clamp(44px, 12vw, 96px); }
+.charon .title { font-size: clamp(40px, 11vw, 96px); white-space: normal; text-wrap: balance; }
 .river { position: relative; height: 140px; overflow: hidden; margin: 18px -16px; }
 .river .water { position: absolute; left: 0; bottom: 0; width: 200%; height: 46px; animation: tide 9s linear infinite; }
 .river .water path { fill: #1a2440; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -481,7 +494,9 @@ dialog.sheet::backdrop {
 }
 .realm .glyph { width: 26px; height: 26px; color: var(--rc); }
 .realm-name { font: 900 15px/1 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; max-width: 100%; }
-@media (max-width: 420px) { .realm-name { font-size: 13.5px; } }
+/* Names scale with the screen so the longest (Underworld) always fits its quarter of the row. */
+.realm-name { font-size: clamp(10.5px, 3.3vw, 15px); }
+.realm { padding-inline: 2px; }
 .realm-holds { font: 700 9.5px/1 var(--display); text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); white-space: nowrap; }
 .realm:hover { transform: skewX(var(--skew)) translateY(-2px); }
 .realm[aria-pressed='true'] { background: var(--rc); border-color: var(--text); color: var(--on-accent); box-shadow: 4px 4px 0 var(--text); --spd: 0.3; }
@@ -517,7 +532,7 @@ dialog.sheet::backdrop {
 /* Olympus: upright and classical. Serif capitals, double rules, golden shadows. */
 .app[data-realm='olympus'] .title {
   font-family: var(--oracle); font-style: italic; font-weight: 600; font-stretch: normal;
-  letter-spacing: 1px; line-height: 0.85; font-size: clamp(60px, 17vw, 132px); transform: none;
+  --per-char: 0.7; --max-size: 132px; letter-spacing: 1px; line-height: 0.85; transform: none;
 }
 .app[data-realm='olympus'] .thread,
 .app[data-realm='olympus'] .labour { border-style: double; border-width: 5px; border-left: 10px solid var(--stripe); }

@@ -15,7 +15,7 @@ function Soul({ thread }: { thread: Thread }) {
           <span className="thread-meta">
             {thread.level === 'season' ? 'Labour due ' : 'Fell on '}
             {thread.date ? formatDay(thread.date) : ''}
-            {thread.horaSlot !== null ? ` · ${formatHora(thread.horaSlot)}` : ''}
+            {thread.horaSlot !== null ? <span className="nowrap"> · {formatHora(thread.horaSlot)}</span> : ''}
           </span>
         </div>
         <Coins n={thread.crossings} />
