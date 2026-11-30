@@ -21,7 +21,7 @@ export interface HoraeValue {
   /** The current hour (0–23), for highlighting "now". */
   hour: number;
   offsetDays: number;
-  /** The realm being looked through: Gaia (in progress), Olympus (done), Underworld (failed), Chaos (all). */
+  /** The realm being looked through: Odyssey (in progress), Olympus (done), Underworld (failed), Chaos (all). */
   realm: ViewRealm;
   setRealm(r: ViewRealm): void;
   /** Does this thread belong to the realm being looked through? */

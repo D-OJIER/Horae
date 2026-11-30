@@ -3,7 +3,7 @@
 A to-do app that sorts every task by month, day and hour, and keeps the tasks you missed in a mirror of the same views instead of hiding them.
 
 - **Season / Dawn / Hora**: month, day and hour views. Labours (monthly goals) break down into threads for a day, which you drag onto hour slots.
-- **Realms**: every view can be seen through four realms. **Gaia** holds missions in progress (and is where you add new ones), **Olympus** the completed, the **Underworld** the failed, and **Chaos** everything at once. At midnight, unfinished threads descend to the Underworld but keep their original date and hour. A mission can also have no deadline; it waits in Gaia until you pull it onto a day.
+- **Realms**: every view can be seen through four realms. **Odyssey** holds missions in progress (and is where you add new ones), **Olympus** the completed, the **Underworld** the failed, and **Chaos** everything at once. At midnight, unfinished threads descend to the Underworld but keep their original date and hour. A mission can also have no deadline; it waits in Odyssey until you pull it onto a day.
 - **Charon's crossing**: on the first open of each day, carry last night's fallen threads back or let them drink from Lethe. After 3 crossings, Charon asks you to split the thread, move it to a later Season, or let it go.
 - **Rites**: a weekly habit sheet. Bind a recurring habit to some weekdays, mark each day you keep it, and watch the streak. The Underworld lists the days a rite was broken. (Rites stay in this browser; they are not part of Gist sync yet.)
 - **Light / dark**: a theme switch of its own, apart from the realms.

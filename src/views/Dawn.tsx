@@ -12,14 +12,14 @@ const byHour = (a: Thread, b: Thread) =>
   a.createdAt - b.createdAt;
 
 const SUBTITLE = {
-  gaia: 'What must happen today',
+  odyssey: 'What must happen today',
   olympus: 'What was done on this day',
   underworld: 'Threads failed on this day',
   chaos: 'Everything spun for this day',
 } as const;
-const SECTION = { gaia: 'Threads', olympus: 'Completed', underworld: 'Failed threads', chaos: 'All threads' } as const;
+const SECTION = { odyssey: 'Threads', olympus: 'Completed', underworld: 'Failed threads', chaos: 'All threads' } as const;
 const EMPTY = {
-  gaia: 'Nothing in progress for this Dawn.',
+  odyssey: 'Nothing in progress for this Dawn.',
   olympus: 'Nothing completed on this day yet.',
   underworld: 'No thread fell on this day.',
   chaos: 'Nothing spun for this day.',
@@ -30,7 +30,7 @@ export function Dawn() {
   const { day, stepper } = useViewedDay();
   const [preset, setPreset] = useState<SpinPreset | null>(null);
   const [showLethe, setShowLethe] = useState(false);
-  const gaia = realm === 'gaia';
+  const odyssey = realm === 'odyssey';
 
   const dayThreads = threads
     .filter((t) => t.level !== 'season' && t.date === day && inView(t))
@@ -53,7 +53,7 @@ export function Dawn() {
       <Section
         title={SECTION[realm]}
         action={
-          gaia && day >= today ? (
+          odyssey && day >= today ? (
             <button className="btn small" onClick={() => setPreset({ level: 'dawn', date: day })}>
               + Spin
             </button>
@@ -67,7 +67,7 @@ export function Dawn() {
         )}
       </Section>
 
-      {gaia && day >= today ? (
+      {odyssey && day >= today ? (
         <Section title="Waiting without a day">
           {unplanned.length === 0 ? (
             <Empty>Nothing waiting. Spin a mission with no deadline, or threads from a Labour in the Season view.</Empty>

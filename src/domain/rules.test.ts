@@ -119,7 +119,7 @@ test('realms sort threads by where they stand', async () => {
   const failed = { realm: 'underworld' as const, cutAt: null };
   const forgotten = { realm: 'lethe' as const, cutAt: null };
   assert.deepEqual([active, done, failed, forgotten].map(threadState), ['active', 'done', 'failed', 'forgotten']);
-  assert.ok(inRealm(active, 'gaia') && !inRealm(done, 'gaia'));
+  assert.ok(inRealm(active, 'odyssey') && !inRealm(done, 'odyssey'));
   assert.ok(inRealm(done, 'olympus') && !inRealm(active, 'olympus'));
   assert.ok(inRealm(failed, 'underworld') && !inRealm(done, 'underworld'));
   assert.ok([active, done, failed].every((t) => inRealm(t, 'chaos')) && !inRealm(forgotten, 'chaos'));

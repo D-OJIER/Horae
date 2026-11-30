@@ -19,13 +19,13 @@ function Svg({ className, children }: { className: string; children: ReactNode }
   );
 }
 
-/** Realm marks: earth for Gaia, the sun for Olympus, a sinking crescent for the Underworld, eight arrows for Chaos. */
+/** Realm marks: a wake curling toward a star for the Odyssey, the sun for Olympus, a sinking crescent for the Underworld, eight arrows for Chaos. */
 export function RealmGlyph({ realm }: { realm: ViewRealm }) {
-  if (realm === 'gaia')
+  if (realm === 'odyssey')
     return (
-      <Svg className="glyph-gaia">
-        <circle r="10.5" className="orbit" />
-        <path d="M-7 -4H7L0 8Z M-4.6 0H4.6" />
+      <Svg className="glyph-odyssey">
+        <path className="wake" d="M-11 9Q-8 6.5 -5 9T1 9M-10 4C-5 4 -1 2 0 -2C1 -6 -3 -7 -4 -4C-5 -1 0 0 3 -3" />
+        <path className="star solid" d="M7 -11L8 -8L11 -7L8 -6L7 -3L6 -6L3 -7L6 -8Z" />
       </Svg>
     );
   if (realm === 'olympus')

@@ -47,14 +47,14 @@ function LabourCard({ labour, onSpinChild }: { labour: Thread; onSpinChild(): vo
 }
 
 const SUBTITLE = {
-  gaia: 'Labours in progress this month',
+  odyssey: 'Labours in progress this month',
   olympus: 'Labours completed this month',
   underworld: 'Labours that slipped this month',
   chaos: 'Every Labour of the month, whatever its fate',
 } as const;
-const SECTION = { gaia: 'Labours', olympus: 'Completed Labours', underworld: 'Slipped Labours', chaos: 'All Labours' } as const;
+const SECTION = { odyssey: 'Labours', olympus: 'Completed Labours', underworld: 'Slipped Labours', chaos: 'All Labours' } as const;
 const EMPTY = {
-  gaia: 'No Labours in progress this Season. Spin one to begin.',
+  odyssey: 'No Labours in progress this Season. Spin one to begin.',
   olympus: 'No Labour completed this month yet.',
   underworld: 'No Labour slipped this month.',
   chaos: 'No Labours this month.',
@@ -70,7 +70,7 @@ export function Season() {
     .filter((t) => t.level === 'season' && inView(t) && inMonth(t))
     .sort((a, b) => a.date!.localeCompare(b.date!));
   const fallen = threads.filter((t) => t.realm === 'underworld' && t.level !== 'season' && inMonth(t));
-  const gaia = realm === 'gaia';
+  const odyssey = realm === 'odyssey';
 
   return (
     <>
@@ -90,7 +90,7 @@ export function Season() {
       <Section
         title={SECTION[realm]}
         action={
-          gaia ? (
+          odyssey ? (
             <button className="btn small" onClick={() => setPreset({ level: 'season' })}>
               + Spin a Labour
             </button>

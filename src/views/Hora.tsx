@@ -44,7 +44,7 @@ function PlacedThread({ thread }: { thread: Thread }) {
 }
 
 const SUBTITLE = {
-  gaia: 'Drag threads onto an hour',
+  odyssey: 'Drag threads onto an hour',
   olympus: 'The hours that were kept',
   underworld: 'Where planned hours went undone',
   chaos: 'Every hour, whatever became of it',
@@ -53,7 +53,7 @@ const SUBTITLE = {
 export function Hora() {
   const { threads, today, hour, realm, inView, placeInHora } = useHorae();
   const { day, stepper } = useViewedDay();
-  const gaia = realm === 'gaia';
+  const odyssey = realm === 'odyssey';
 
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ thread: Thread; x: number; y: number } | null>(null);
@@ -62,12 +62,12 @@ export function Hora() {
   const swallowClick = useRef(false);
 
   const dayThreads = threads.filter((t) => t.level !== 'season' && t.date === day && inView(t));
-  const tray = gaia ? dayThreads.filter((t) => t.horaSlot === null && t.cutAt === null) : [];
+  const tray = odyssey ? dayThreads.filter((t) => t.horaSlot === null && t.cutAt === null) : [];
   const nowHour = day === today ? hour : -1;
 
-  // Gaia opens on the current hour.
+  // Odyssey opens on the current hour.
   useEffect(() => {
-    if (realm !== 'gaia' || nowHour < 0) return;
+    if (realm !== 'odyssey' || nowHour < 0) return;
     document.querySelector(`[data-slot="${Math.max(0, nowHour - 1)}"]`)?.scrollIntoView({ block: 'start' });
   }, [realm, nowHour]);
 
@@ -125,7 +125,7 @@ export function Hora() {
       />
       <Stepper {...stepper} />
 
-      {gaia && tray.length === 0 ? (
+      {odyssey && tray.length === 0 ? (
         <Empty>Every unfinished thread for this Dawn has an hour. Spin more in the Dawn view.</Empty>
       ) : null}
       {realm === 'underworld' ? (

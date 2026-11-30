@@ -39,7 +39,7 @@ function NewRite({ onAdd }: { onAdd(title: string, days: number[]): void }) {
 
 /** Rites: a weekly sheet of recurring habits. Olympus keeps them; the Underworld shows the days they were broken. */
 const SUBTITLE = {
-  gaia: 'What returns, every week',
+  odyssey: 'What returns, every week',
   olympus: 'What returns, every week',
   underworld: 'The days a rite went unkept',
   chaos: 'What returns, every week',
@@ -49,7 +49,7 @@ export function Rites() {
   const { today, realm } = useHorae();
   const { rites, add, toggle, retire } = useRites();
   const [week, setWeek] = useState(0);
-  const gaia = realm === 'gaia';
+  const odyssey = realm === 'odyssey';
   const days = weekDays(addDays(today, week * 7));
   const shown = rites;
 
@@ -159,7 +159,7 @@ export function Rites() {
         )}
       </Section>
 
-      {gaia ? (
+      {odyssey ? (
         <Section title="Bind a new rite">
           <NewRite onAdd={add} />
         </Section>

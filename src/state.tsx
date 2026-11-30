@@ -32,7 +32,7 @@ interface Prefs {
   charonSeenDay: DayKey | null;
 }
 
-const DEFAULT_PREFS: Prefs = { realm: 'gaia', theme: null, offsetDays: 0, lastCharonAt: 0, charonSeenDay: null };
+const DEFAULT_PREFS: Prefs = { realm: 'odyssey', theme: null, offsetDays: 0, lastCharonAt: 0, charonSeenDay: null };
 
 const deviceTheme = (): Theme => {
   try {
@@ -44,8 +44,8 @@ const deviceTheme = (): Theme => {
 
 function loadPrefs(): Prefs {
   const p = { ...DEFAULT_PREFS, ...load<Partial<Prefs>>(PREFS_KEY, {}) };
-  // Older saves used 'olympus' for the planning view; anything unknown starts in Gaia.
-  if (!VIEW_REALMS.includes(p.realm)) p.realm = 'gaia';
+  // Older saves used 'olympus' for the planning view; anything unknown starts in Odyssey.
+  if (!VIEW_REALMS.includes(p.realm)) p.realm = 'odyssey';
   return p;
 }
 

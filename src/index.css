@@ -4,9 +4,9 @@
    hard shadows, zero radii, runic seals for motion.
    The app root carries two independent switches:
    - data-theme (light | dark): only the materials, paper or ink.
-   - data-realm (gaia | olympus | underworld | chaos): which missions you see,
+   - data-realm (odyssey | olympus | underworld | chaos): which missions you see,
      and with it the accent, the posture of the type and the layout:
-     Gaia leans forward, Olympus stands upright and classical, the Underworld
+     Odyssey leans forward, Olympus stands upright and classical, the Underworld
      is the mirror image, and Chaos will not sit straight.
    =========================================================================== */
 
@@ -25,24 +25,24 @@
   --bg: #ece6da; --surface: #f6f2e9; --surface-alt: #dcd4c4; --text: #0c0b10; --muted: #5a544a;
   --line: #0c0b10; --shadow: #0c0b10; --on-accent: #fff;
   /* One colour per fate, used for the realm accent and for each mission's stripe. */
-  --gaia: #1d7a4a; --olympus: #8a6400; --underworld: #6a3fd0; --chaos: #c2185b;
-  --accent: var(--gaia); --stripe: var(--accent);
+  --odyssey: #1d7a4a; --olympus: #8a6400; --underworld: #b3261e; --chaos: #6a3fd0;
+  --accent: var(--odyssey); --stripe: var(--accent);
   --skew: -10deg; --gap: 12px;
 }
 .app[data-theme='dark'] {
   --bg: #0c0b10; --surface: #17151e; --surface-alt: #26222f; --text: #ede8f5; --muted: #a39bb5;
   --line: #4a4360; --shadow: var(--accent); --on-accent: #0c0b10;
-  --gaia: #4fd18b; --olympus: #f2c94c; --underworld: #c9a6ff; --chaos: #ff5c93; --danger: #ff6b5e;
+  --odyssey: #4fd18b; --olympus: #f2c94c; --underworld: #ff5a4e; --chaos: #c9a6ff; --danger: #ff6b5e;
   color-scheme: dark;
 }
 
 /* ---- Realm: which fate you are looking at -------------------------------- */
-.app[data-realm='gaia'] { --accent: var(--gaia); }
+.app[data-realm='odyssey'] { --accent: var(--odyssey); }
 .app[data-realm='olympus'] { --accent: var(--olympus); --skew: 0deg; --shadow: var(--olympus); }
 .app[data-realm='underworld'] { --accent: var(--underworld); --skew: 10deg; }
 .app[data-realm='chaos'] { --accent: var(--chaos); --skew: -14deg; }
 
-.s-active { --stripe: var(--gaia); }
+.s-active { --stripe: var(--odyssey); }
 .s-done { --stripe: var(--olympus); }
 .s-failed { --stripe: var(--underworld); }
 .s-forgotten { --stripe: var(--muted); }
@@ -470,7 +470,7 @@ dialog.sheet::backdrop {
 .btn.icon-only { padding: 5px 9px; display: grid; place-items: center; }
 .btn.icon-only .glyph { width: 20px; height: 20px; }
 .realms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.realm-gaia { --rc: var(--gaia); }
+.realm-odyssey { --rc: var(--odyssey); }
 .realm-olympus { --rc: var(--olympus); }
 .realm-underworld { --rc: var(--underworld); }
 .realm-chaos { --rc: var(--chaos); }
@@ -495,7 +495,10 @@ dialog.sheet::backdrop {
 }
 .app { --spd: 1; }
 .glyph .solid { fill: currentColor; stroke: none; }
-.glyph-gaia .orbit { stroke-dasharray: 2.5 3; stroke-width: 1.2; animation: turn calc(14s * var(--spd)) linear infinite; }
+.glyph-odyssey .wake { stroke-dasharray: 4 2.5; animation: sail calc(3s * var(--spd)) linear infinite; }
+.glyph-odyssey .star { transform-box: fill-box; transform-origin: center; animation: twinkle calc(3.4s * var(--spd)) ease-in-out infinite; }
+@keyframes sail { to { stroke-dashoffset: -13; } }
+@keyframes twinkle { 50% { transform: scale(0.6) rotate(45deg); opacity: 0.6; } }
 .glyph-olympus .rays { animation: turn calc(24s * var(--spd)) linear infinite; }
 .glyph-underworld .sink { animation: sink calc(4s * var(--spd)) ease-in-out infinite; }
 .glyph-chaos .whirl { animation: turn calc(10s * var(--spd)) linear infinite reverse; }
