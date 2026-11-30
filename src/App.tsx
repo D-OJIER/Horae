@@ -6,6 +6,7 @@ import { Dawn } from './views/Dawn';
 import { Hora } from './views/Hora';
 import { Rites } from './views/Rites';
 import { Horologion } from './components/Horologion';
+import { Seal } from './components/Seal';
 import { Season } from './views/Season';
 
 const TABS = [
@@ -42,8 +43,8 @@ function Shell() {
   return (
     <div className="app" data-mode={mode} data-realm={shownRealm}>
       <div className="grain" aria-hidden />
-      {/* An angular slab crosses the screen whenever the view or the realm changes. */}
-      <div key={`${tab}-${shownRealm}-${charonDue}`} className="wipe" aria-hidden />
+      {/* A seal is drawn and broken whenever the view or the realm changes. */}
+      <Seal key={`${tab}-${shownRealm}-${charonDue}`} kind={charonDue ? 'charon' : tab} />
       {charonDue ? (
         <Charon />
       ) : (
