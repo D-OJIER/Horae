@@ -168,6 +168,18 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .horologion .moon > path { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
 .horologion .moon .star { fill: var(--accent); stroke: none; animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .horologion .geometry { opacity: 0.25; stroke-width: 1; animation: turn 160s linear infinite; }
+/* The numbering: runes for seconds, Greek for minutes, Roman for hours. The current one is lit. */
+.horologion .mark { opacity: 0.55; transition: opacity 0.4s; }
+.horologion .mark.now { opacity: 1; }
+.horologion text.mark {
+  fill: var(--text); stroke: none; text-anchor: middle; dominant-baseline: central;
+  font-family: var(--oracle), 'Iowan Old Style', Palatino, Georgia, serif; font-style: normal;
+}
+.horologion .roman { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+.horologion .greek { font-size: 14px; font-style: italic; font-weight: 600; }
+.horologion text.mark.now { fill: var(--accent); }
+.horologion .rune { stroke-width: 1.7; stroke-linecap: square; }
+.horologion .rune.now { stroke: var(--accent); stroke-width: 2.4; }
 @keyframes hour-pulse { 50% { opacity: 0.6; } }
 @keyframes rock { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 @keyframes turn { to { transform: rotate(360deg); } }

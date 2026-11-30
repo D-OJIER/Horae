@@ -23,8 +23,14 @@ export const RUNE_PATHS: Record<string, string> = {
   ᛏ: 'M4 0V16M0 4L4 0L8 4', // tiwaz · T
   ᚢ: 'M1 16V0L7 5V16', // uruz · U
   ᚹ: 'M2 0V16M2 0L7 4L2 8', // wunjo · V, W
+  ᚠ: 'M2 0V16M2 5L7 1M2 10L7 6', // fehu · F (first of the futhark)
+  ᚦ: 'M2 0V16M2 4L7 8L2 12', // thurisaz · TH
+  ᛃ: 'M4 1L0 5L4 9M4 7L8 11L4 15', // jera · J
   '᛫': 'M5.4 8A1.4 1.4 0 1 1 2.6 8A1.4 1.4 0 1 1 5.4 8', // separator dot
 };
 
 /** The runes alone, without the separator: what flickers inside a redaction. */
 export const RUNE_LETTERS = Object.keys(RUNE_PATHS).filter((r) => r !== '᛫');
+
+/** The first twelve runes of the Elder Futhark, in order: the marks for every five seconds. */
+export const FUTHARK_ORDER = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ'];

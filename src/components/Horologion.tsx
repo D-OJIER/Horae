@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useHorae } from '../context';
+import { FUTHARK_ORDER, RUNE_PATHS } from './runePaths';
 
 export type HoroView = 'season' | 'dawn' | 'hora' | 'rites';
 
@@ -43,19 +44,28 @@ function useClock(): Date {
   return now;
 }
 
-// Ring radii, outermost first.
-const R_SEC = 186;
-const R_MIN = 152;
-const R_HOUR = 118;
-const R_HALF = 84;
+// Ring radii, outermost first, each ring with its own ancient numbering just inside it.
+const R_SEC = 194;
+const R_SEC_MARK = 169;
+const R_MIN = 150;
+const R_MIN_MARK = 131;
+const R_HOUR = 108;
+const R_HOUR_MARK = 85;
+const R_HALF = 62;
+
+/** Hours in Roman numerals, XII at the top. */
+const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+/** Minutes in Greek numerals with the keraia, every five: 60 (ξ′) at the top, as Greek had no zero. */
+const GREEK = ['ξ′', 'ε′', 'ι′', 'ιε′', 'κ′', 'κε′', 'λ′', 'λε′', 'μ′', 'με′', 'ν′', 'νε′'];
+const RUNE_MARK_SCALE = 0.95;
 
 /** The sun for the morning half of the day: a disc with eight turning rays. */
 const SUN = (
   <g className="sun">
-    <circle r="16" />
+    <circle r="13" />
     <g className="rays">
       {Array.from({ length: 8 }, (_, i) => (
-        <path key={i} d={tick(24, 36, (i * TAU) / 8)} />
+        <path key={i} d={tick(19, 28, (i * TAU) / 8)} />
       ))}
     </g>
   </g>
@@ -63,17 +73,18 @@ const SUN = (
 /** The crescent for the evening half, rocking slowly. */
 const MOON = (
   <g className="moon">
-    <path d="M10 -26A28 28 0 1 0 10 26A21 21 0 1 1 10 -26Z" />
-    <circle r="2.4" cx="-34" cy="-18" className="star" />
-    <circle r="1.8" cx="30" cy="22" className="star" />
+    <path d="M8 -21A22 22 0 1 0 8 21A16.5 16.5 0 1 1 8 -21Z" />
+    <circle r="2.2" cx="-27" cy="-15" className="star" />
+    <circle r="1.6" cx="24" cy="18" className="star" />
   </g>
 );
 
 /**
- * The Horologion: Horae's signature object, a clock drawn as four rings with no numbers.
- * From the outside in: sixty seconds filling round, an arc sweeping through the minutes,
- * twelve hour segments lighting up, and the half of the day (morning or evening), with a
- * sun or a crescent at the centre. It tilts toward the pointer.
+ * The Horologion: Horae's signature object, a clock drawn as four rings, each with its own
+ * ancient numbering. From the outside in: sixty seconds filling round, marked by the first
+ * twelve runes of the Elder Futhark; an arc sweeping through the minutes, marked in Greek
+ * numerals; twelve hour segments lighting up, marked in Roman numerals; and the half of the
+ * day (morning or evening), with a sun or a crescent at the centre. It tilts toward the pointer.
  */
 export function Horologion({ view }: { view: HoroView }) {
   const { realm } = useHorae();
@@ -129,7 +140,18 @@ export function Horologion({ view }: { view: HoroView }) {
                 className={s < second ? 'tick past' : s === second ? 'tick now' : 'tick'}
               />
             ))}
-            <path d={`M0 ${-R_SEC - 7}l5 -9h-10Z`} className="index" transform={`rotate(${second * 6})`} />
+            <path d={`M0 ${-R_SEC - 4}l5 -9h-10Z`} className="index" transform={`rotate(${second * 6})`} />
+            {FUTHARK_ORDER.map((rune, i) => {
+              const [x, y] = pt(R_SEC_MARK, (i * TAU) / 12);
+              return (
+                <path
+                  key={rune}
+                  d={RUNE_PATHS[rune]}
+                  className={i === Math.floor(second / 5) ? 'mark rune now' : 'mark rune'}
+                  transform={`translate(${f(x - 4 * RUNE_MARK_SCALE)} ${f(y - 8 * RUNE_MARK_SCALE)}) scale(${RUNE_MARK_SCALE})`}
+                />
+              );
+            })}
           </g>
 
           {/* Minutes: an arc sweeping clockwise from the top, over a faint track of sixty marks. */}
@@ -144,6 +166,14 @@ export function Horologion({ view }: { view: HoroView }) {
               className="sweep"
               style={{ strokeDasharray: `${minute * 60 + second} 3600` }}
             />
+            {GREEK.map((g, i) => {
+              const [x, y] = pt(R_MIN_MARK, (i * TAU) / 12);
+              return (
+                <text key={g} x={f(x)} y={f(y)} className={i === Math.floor(minute / 5) ? 'mark greek now' : 'mark greek'}>
+                  {g}
+                </text>
+              );
+            })}
             <circle
               r="5"
               cx={f(pt(R_MIN, ((minute + second / 60) * TAU) / 60)[0])}
@@ -161,13 +191,21 @@ export function Horologion({ view }: { view: HoroView }) {
                 className={h < hour12 ? 'seg past' : h === hour12 ? 'seg now' : 'seg'}
               />
             ))}
+            {ROMAN.map((n, h) => {
+              const [x, y] = pt(R_HOUR_MARK, (h * TAU) / 12);
+              return (
+                <text key={n} x={f(x)} y={f(y)} className={h === hour12 ? 'mark roman now' : 'mark roman'}>
+                  {n}
+                </text>
+              );
+            })}
           </g>
 
           {/* Morning or evening: the ring's two halves, the current one lit, and its sign at the centre. */}
           <g className="ring ring-half">
             <path d={arc(R_HALF, gap, Math.PI - gap)} className={pm ? 'half' : 'half now'} />
             <path d={arc(R_HALF, Math.PI + gap, TAU - gap)} className={pm ? 'half now' : 'half'} />
-            <circle r={R_HALF - 14} className="track" />
+            <circle r={R_HALF - 11} className="track" />
           </g>
           <g className="sign">{pm ? MOON : SUN}</g>
         </g>
