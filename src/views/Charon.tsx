@@ -2,16 +2,15 @@ import { useState } from 'react';
 import { Coins, FallenActions } from '../components/ThreadRow';
 import { formatDay, formatHora } from '../domain/time';
 import type { Thread } from '../domain/types';
-import { GUARDIANS } from '../guardians';
 import { useHorae } from '../context';
 
 function Soul({ thread }: { thread: Thread }) {
   return (
-    <div className={`thread g-${thread.mode}`}>
+    <div className="thread s-failed">
       <div className="thread-main">
         <div style={{ flex: 1 }}>
           <strong>
-            {GUARDIANS[thread.mode].icon} {thread.title}
+            {thread.title}
           </strong>
           <span className="thread-meta">
             {thread.level === 'season' ? 'Labour due ' : 'Fell on '}

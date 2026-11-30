@@ -2,36 +2,25 @@ import { useState, type FormEvent } from 'react';
 import { Empty, Header, Section, Stepper } from '../components/ui';
 import { EVERY_DAY, isDue, isKept, missed, streak, tally, weekDays, WEEKDAYS_ONLY, type Rite } from '../domain/rites';
 import { addDays, dayKey, formatDay, parseDay, WEEKDAYS } from '../domain/time';
-import { MODES, type Mode } from '../domain/types';
-import { GUARDIANS } from '../guardians';
 import { useHorae } from '../context';
 import { useRites } from '../rites/useRites';
 
 const createdDay = (r: Rite) => dayKey(new Date(r.createdAt));
 const shortDay = (d: string) => parseDay(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
-function NewRite({ onAdd }: { onAdd(title: string, mode: Mode, days: number[]): void }) {
-  const { mode: filter } = useHorae();
+function NewRite({ onAdd }: { onAdd(title: string, days: number[]): void }) {
   const [title, setTitle] = useState('');
-  const [mode, setMode] = useState<Mode>(filter === 'all' ? 'hestia' : filter);
   const [days, setDays] = useState<number[]>(EVERY_DAY);
   const flip = (d: number) => setDays((ds) => (ds.includes(d) ? ds.filter((x) => x !== d) : [...ds, d]));
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || days.length === 0) return;
-    onAdd(title, mode, days);
+    onAdd(title, days);
     setTitle('');
   };
   return (
     <form className="rite-form" onSubmit={submit}>
       <input type="text" aria-label="New rite" placeholder="Read 20 pages" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <div className="row" role="group" aria-label="Guardian">
-        {MODES.map((m) => (
-          <button type="button" key={m} className="chip" aria-pressed={m === mode} onClick={() => setMode(m)}>
-            {GUARDIANS[m].icon} {GUARDIANS[m].name}
-          </button>
-        ))}
-      </div>
       <div className="row" role="group" aria-label="Repeats on">
         {WEEKDAYS.map((w, i) => (
           <button type="button" key={w} className="chip day" aria-pressed={days.includes(i)} onClick={() => flip(i)}>
@@ -49,13 +38,20 @@ function NewRite({ onAdd }: { onAdd(title: string, mode: Mode, days: number[]): 
 }
 
 /** Rites: a weekly sheet of recurring habits. Olympus keeps them; the Underworld shows the days they were broken. */
+const SUBTITLE = {
+  gaia: 'What returns, every week',
+  olympus: 'What returns, every week',
+  underworld: 'The days a rite went unkept',
+  chaos: 'What returns, every week',
+} as const;
+
 export function Rites() {
-  const { today, realm, mode } = useHorae();
+  const { today, realm } = useHorae();
   const { rites, add, toggle, retire } = useRites();
   const [week, setWeek] = useState(0);
-  const olympus = realm === 'olympus';
+  const gaia = realm === 'gaia';
   const days = weekDays(addDays(today, week * 7));
-  const shown = rites.filter((r) => mode === 'all' || r.mode === mode);
+  const shown = rites;
 
   const totals = shown.reduce(
     (acc, r) => {
@@ -69,8 +65,8 @@ export function Rites() {
     <>
       <Header
         index="IV"
-        title={olympus ? 'Rites' : 'Broken Rites'}
-        subtitle={olympus ? 'What returns, every week' : 'The days a rite went unkept'}
+        title="Rites"
+        subtitle={SUBTITLE[realm]}
       />
       <Stepper
         label={`${shortDay(days[0])} – ${shortDay(days[6])}`}
@@ -87,10 +83,10 @@ export function Rites() {
         </p>
       ) : null}
 
-      <Section title={olympus ? 'The sheet' : 'Broken this week'}>
+      <Section title={realm === 'underworld' ? 'Broken this week' : 'The sheet'}>
         {shown.length === 0 ? (
           <Empty>No rites bound yet. Bind one below: something you want to return to every week.</Empty>
-        ) : olympus ? (
+        ) : realm !== 'underworld' ? (
           <div className="sheet-grid" role="table" aria-label="Habit sheet">
             <div className="sheet-row head" role="row">
               <span role="columnheader">Rite</span>
@@ -104,9 +100,9 @@ export function Rites() {
             {shown.map((r) => {
               const s = streak(r, today, createdDay(r));
               return (
-                <div key={r.id} className={`sheet-row g-${r.mode}`} role="row">
+                <div key={r.id} className="sheet-row" role="row">
                   <span role="rowheader" className="rite-name">
-                    <span>{mode === 'all' ? `${GUARDIANS[r.mode].icon} ` : ''}{r.title}</span>
+                    <span>{r.title}</span>
                     <small>
                       {s > 0 ? `${s} in a row` : 'no streak'}
                       <button className="icon-btn" aria-label={`Retire ${r.title}`} onClick={() => confirm(`Retire “${r.title}”? Its marks are deleted.`) && retire(r.id)}>✕</button>
@@ -138,10 +134,10 @@ export function Rites() {
           shown.map((r) => {
             const lost = missed(r, days, today, createdDay(r));
             return (
-              <div key={r.id} className={`thread g-${r.mode}`}>
+              <div key={r.id} className={`thread ${lost.length ? 's-failed' : 's-done'}`}>
                 <div className="thread-main">
                   <div style={{ flex: 1 }}>
-                    {GUARDIANS[r.mode].icon} {r.title}
+                    {r.title}
                     <span className="thread-meta">
                       {lost.length === 0 ? 'Unbroken this week' : lost.map(shortDay).join(' · ')}
                     </span>
@@ -163,7 +159,7 @@ export function Rites() {
         )}
       </Section>
 
-      {olympus ? (
+      {gaia ? (
         <Section title="Bind a new rite">
           <NewRite onAdd={add} />
         </Section>

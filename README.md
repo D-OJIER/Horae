@@ -3,10 +3,10 @@
 A to-do app that sorts every task by month, day and hour, and keeps the tasks you missed in a mirror of the same views instead of hiding them.
 
 - **Season / Dawn / Hora**: month, day and hour views. Labours (monthly goals) break down into threads for a day, which you drag onto hour slots.
-- **Olympus / Underworld**: the same views for planned and for missed threads. At midnight, unfinished threads descend but keep their original date and hour.
+- **Realms**: every view can be seen through four realms. **Gaia** holds missions in progress (and is where you add new ones), **Olympus** the completed, the **Underworld** the failed, and **Chaos** everything at once. At midnight, unfinished threads descend to the Underworld but keep their original date and hour. A mission can also have no deadline; it waits in Gaia until you pull it onto a day.
 - **Charon's crossing**: on the first open of each day, carry last night's fallen threads back or let them drink from Lethe. After 3 crossings, Charon asks you to split the thread, move it to a later Season, or let it go.
 - **Rites**: a weekly habit sheet. Bind a recurring habit to some weekdays, mark each day you keep it, and watch the streak. The Underworld lists the days a rite was broken. (Rites stay in this browser; they are not part of Gist sync yet.)
-- **Athena / Hestia / Hermes**: work, personal and neutral modes, each with its own look.
+- **Light / dark**: a theme switch of its own, apart from the realms.
 
 The look follows the Mythic Interface brief in [DESIGN.md](DESIGN.md).
 
@@ -62,19 +62,19 @@ Good to know:
 | `src/state.tsx` | Threads and preferences in `localStorage`, all actions (spin, cut, carry, Lethe, split…), the demo clock, and the midnight descent. |
 | `src/context.ts` | Shared types and the `useHorae()` hook. |
 | `src/sync/` | Gist sync: the GitHub API client, the merge rules (newest change per thread wins), and the `useGistSync` hook. |
-| `src/views/` | Season, Dawn, Hora and Charon screens. |
-| `src/components/` | Header, thread rows, the spin dialog and the heatmap. |
-| `src/index.css` | Styles; each guardian and realm sets its own colour tokens. |
+| `src/views/` | Season, Dawn, Hora, Rites and Charon screens. |
+| `src/components/` | Header, thread rows, the spin dialog, the heatmap, the Horologion, seals and living glyphs. |
+| `src/index.css` | Styles; the theme sets the materials, each realm its colour, posture and layout. |
 
 ### Data model
 
 ```ts
 Thread {
   id, title,
-  mode: 'athena' | 'hestia' | 'hermes',
+  mode: 'athena' | 'hestia' | 'hermes',  // kept for older data; no longer shown
   realm: 'olympus' | 'underworld' | 'lethe',
   level: 'season' | 'dawn' | 'hora',
-  date,        // "YYYY-MM-DD", the original planned day; a Labour's deadline; null = not on a Dawn yet
+  date,        // "YYYY-MM-DD", the original planned day; a Labour's deadline; null = no deadline yet
   horaSlot,    // 0–23, or null
   crossings,   // times Charon carried it back
   parentId,    // the Labour it came from

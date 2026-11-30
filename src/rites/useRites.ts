@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toggleDay, type Rite } from '../domain/rites';
-import type { DayKey, Mode } from '../domain/types';
+import type { DayKey } from '../domain/types';
 
 const KEY = 'horae.rites.v1';
 
@@ -25,9 +25,9 @@ export function useRites() {
     }
   }, [rites]);
 
-  const add = useCallback((title: string, mode: Mode, days: number[]) => {
+  const add = useCallback((title: string, days: number[]) => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    setRites((rs) => [...rs, { id, title: title.trim(), mode, days: [...days].sort(), done: [], createdAt: Date.now() }]);
+    setRites((rs) => [...rs, { id, title: title.trim(), mode: 'hermes', days: [...days].sort(), done: [], createdAt: Date.now() }]);
   }, []);
   const toggle = useCallback((id: string, day: DayKey) => {
     setRites((rs) => rs.map((r) => (r.id === id ? toggleDay(r, day) : r)));

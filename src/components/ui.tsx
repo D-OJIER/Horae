@@ -1,41 +1,46 @@
 import type { ReactNode } from 'react';
-import { MODES } from '../domain/types';
-import { GUARDIANS } from '../guardians';
-import { useHorae, type ModeFilter } from '../context';
+import { VIEW_REALMS } from '../domain/rules';
+import { REALMS } from '../realms';
+import { useHorae } from '../context';
+import { RealmGlyph, ThemeGlyph } from './Glyphs';
 import { SyncButton } from './SyncDialog';
 
-/** Title, mode switcher and the Olympus / Underworld toggle. */
+/** View title, the realm switch (what state of mission you see) and the light/dark switch. */
 export function Header({ index, title, subtitle }: { index: string; title: string; subtitle: string }) {
-  const { realm, setRealm, mode, setMode, offsetDays } = useHorae();
-  const filters: ModeFilter[] = ['all', ...MODES];
+  const { realm, setRealm, theme, setTheme, offsetDays } = useHorae();
+  const dark = theme === 'dark';
   return (
     <header className="header">
       <div className="header-top">
         <div className="heading">
           <p className="kicker">
-            <span>{index}</span> {realm === 'olympus' ? 'Olympus' : 'Underworld'}
+            <span>{index}</span> {REALMS[realm].name}
           </p>
           <h1 className="title" data-text={title}>
             {title}
           </h1>
           <p className="subtitle">{subtitle}</p>
         </div>
-        <SyncButton />
+        <div className="header-tools">
+          <button
+            className="btn quiet small icon-only"
+            aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={dark ? 'Light theme' : 'Dark theme'}
+            onClick={() => setTheme(dark ? 'light' : 'dark')}
+          >
+            <ThemeGlyph dark={dark} />
+          </button>
+          <SyncButton />
+        </div>
       </div>
-      <div className="chips" role="group" aria-label="Mode">
-        {filters.map((f) => (
-          <button key={f} className="chip" aria-pressed={f === mode} onClick={() => setMode(f)}>
-            {f === 'all' ? 'All' : `${GUARDIANS[f].icon} ${GUARDIANS[f].name}`}
+      <div className="realms" role="group" aria-label="Realm">
+        {VIEW_REALMS.map((r) => (
+          <button key={r} className={`realm realm-${r}`} aria-pressed={r === realm} onClick={() => setRealm(r)}>
+            <RealmGlyph realm={r} />
+            <span className="realm-name">{REALMS[r].name}</span>
+            <span className="realm-holds">{REALMS[r].holds}</span>
           </button>
         ))}
-      </div>
-      <div className="segment" role="group" aria-label="Realm">
-        <button aria-pressed={realm === 'olympus'} onClick={() => setRealm('olympus')}>
-          ☀︎ Olympus
-        </button>
-        <button aria-pressed={realm === 'underworld'} onClick={() => setRealm('underworld')}>
-          ☾ Underworld
-        </button>
       </div>
       {offsetDays !== 0 ? <p className="note">Demo clock: +{offsetDays} day{offsetDays === 1 ? '' : 's'}</p> : null}
     </header>

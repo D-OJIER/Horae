@@ -3,7 +3,6 @@ import { SpinDialog, type SpinPreset } from '../components/SpinDialog';
 import { ThreadRow } from '../components/ThreadRow';
 import { Empty, Header, Section, Stepper } from '../components/ui';
 import type { Thread } from '../domain/types';
-import { GUARDIANS } from '../guardians';
 import { useHorae } from '../context';
 import { useViewedDay } from './useViewedDay';
 
@@ -12,35 +11,49 @@ const byHour = (a: Thread, b: Thread) =>
   (a.horaSlot ?? 99) - (b.horaSlot ?? 99) ||
   a.createdAt - b.createdAt;
 
+const SUBTITLE = {
+  gaia: 'What must happen today',
+  olympus: 'What was done on this day',
+  underworld: 'Threads failed on this day',
+  chaos: 'Everything spun for this day',
+} as const;
+const SECTION = { gaia: 'Threads', olympus: 'Completed', underworld: 'Failed threads', chaos: 'All threads' } as const;
+const EMPTY = {
+  gaia: 'Nothing in progress for this Dawn.',
+  olympus: 'Nothing completed on this day yet.',
+  underworld: 'No thread fell on this day.',
+  chaos: 'Nothing spun for this day.',
+} as const;
+
 export function Dawn() {
-  const { threads, today, realm, inMode, pullToDawn, fastForwardMidnight, resetClock, offsetDays } = useHorae();
+  const { threads, today, realm, inView, pullToDawn, fastForwardMidnight, resetClock, offsetDays } = useHorae();
   const { day, stepper } = useViewedDay();
   const [preset, setPreset] = useState<SpinPreset | null>(null);
   const [showLethe, setShowLethe] = useState(false);
-  const olympus = realm === 'olympus';
+  const gaia = realm === 'gaia';
 
   const dayThreads = threads
-    .filter((t) => t.level !== 'season' && t.date === day && t.realm === realm && inMode(t))
+    .filter((t) => t.level !== 'season' && t.date === day && inView(t))
     .sort(byHour);
-  const unplanned = threads.filter(
-    (t) => t.realm === 'olympus' && t.date === null && t.parentId !== null && t.cutAt === null && inMode(t),
-  );
-  const labourTitle = (id: string | null) => threads.find((t) => t.id === id)?.title ?? '';
-  const forgotten = threads.filter((t) => t.realm === 'lethe' && inMode(t));
+  // Missions without a date: a Labour's threads not pulled down yet, and missions spun with no deadline.
+  const unplanned = threads.filter((t) => t.realm === 'olympus' && t.level !== 'season' && t.date === null && t.cutAt === null);
+  const origin = (t: Thread) =>
+    t.parentId === null ? 'no deadline' : `from ${threads.find((x) => x.id === t.parentId)?.title ?? 'a Labour'}`;
+  const forgotten = threads.filter((t) => t.realm === 'lethe');
 
   return (
     <>
       <Header
         index="II"
-        title={olympus ? 'Dawn' : 'Fallen Dawn'}
-        subtitle={olympus ? 'What must happen today' : 'Threads missed on this day'}
+        title="Dawn"
+        subtitle={SUBTITLE[realm]}
       />
       <Stepper {...stepper} />
 
       <Section
-        title={olympus ? 'Threads' : 'Fallen threads'}
+        title={SECTION[realm]}
         action={
-          olympus && day >= today ? (
+          gaia && day >= today ? (
             <button className="btn small" onClick={() => setPreset({ level: 'dawn', date: day })}>
               + Spin
             </button>
@@ -48,23 +61,23 @@ export function Dawn() {
         }
       >
         {dayThreads.length === 0 ? (
-          <Empty>{olympus ? 'Nothing spun for this Dawn.' : 'No thread fell on this day.'}</Empty>
+          <Empty>{EMPTY[realm]}</Empty>
         ) : (
           dayThreads.map((t) => <ThreadRow key={t.id} thread={t} />)
         )}
       </Section>
 
-      {olympus && day >= today ? (
-        <Section title="Pull from this Season’s Labours">
+      {gaia && day >= today ? (
+        <Section title="Waiting without a day">
           {unplanned.length === 0 ? (
-            <Empty>No unplanned threads. Spin some from a Labour in the Season view.</Empty>
+            <Empty>Nothing waiting. Spin a mission with no deadline, or threads from a Labour in the Season view.</Empty>
           ) : (
             unplanned.map((t) => (
-              <div key={t.id} className={`thread g-${t.mode}`}>
+              <div key={t.id} className="thread s-active">
                 <div className="thread-main">
                   <div style={{ flex: 1 }}>
-                    {GUARDIANS[t.mode].icon} {t.title}
-                    <span className="thread-meta">from {labourTitle(t.parentId)}</span>
+                    {t.title}
+                    <span className="thread-meta">{origin(t)}</span>
                   </div>
                   <button className="btn small" onClick={() => pullToDawn(t.id, day)}>
                     Pull down
@@ -76,7 +89,7 @@ export function Dawn() {
         </Section>
       ) : null}
 
-      {!olympus ? (
+      {realm === 'underworld' ? (
         <Section
           title={`Lethe archive (${forgotten.length})`}
           action={

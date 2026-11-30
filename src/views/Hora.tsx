@@ -3,8 +3,8 @@ import { Heatmap } from '../components/Heatmap';
 import { Coins, ThreadRow } from '../components/ThreadRow';
 import { Empty, Header, Section, Stepper } from '../components/ui';
 import { formatHora } from '../domain/time';
+import { threadState } from '../domain/rules';
 import type { Thread } from '../domain/types';
-import { GUARDIANS } from '../guardians';
 import { useHorae } from '../context';
 import { useViewedDay } from './useViewedDay';
 
@@ -21,7 +21,7 @@ function PlacedThread({ thread }: { thread: Thread }) {
   const { cut, uncut, placeInHora } = useHorae();
   const isCut = thread.cutAt !== null;
   return (
-    <div className={`placed g-${thread.mode}`}>
+    <div className={`placed s-${threadState(thread)}`}>
       <button
         className="icon-btn"
         role="checkbox"
@@ -33,7 +33,7 @@ function PlacedThread({ thread }: { thread: Thread }) {
         {isCut ? '✂' : '○'}
       </button>
       <span className={`name${isCut ? ' cut' : ''}`}>
-        {GUARDIANS[thread.mode].icon} {thread.title}
+        {thread.title}
       </span>
       <Coins n={thread.crossings} />
       <button className="icon-btn" aria-label="Take off this hour" onClick={() => placeInHora(thread.id, null)}>
@@ -43,10 +43,17 @@ function PlacedThread({ thread }: { thread: Thread }) {
   );
 }
 
+const SUBTITLE = {
+  gaia: 'Drag threads onto an hour',
+  olympus: 'The hours that were kept',
+  underworld: 'Where planned hours went undone',
+  chaos: 'Every hour, whatever became of it',
+} as const;
+
 export function Hora() {
-  const { threads, today, hour, realm, inMode, placeInHora } = useHorae();
+  const { threads, today, hour, realm, inView, placeInHora } = useHorae();
   const { day, stepper } = useViewedDay();
-  const olympus = realm === 'olympus';
+  const gaia = realm === 'gaia';
 
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ thread: Thread; x: number; y: number } | null>(null);
@@ -54,13 +61,13 @@ export function Hora() {
   const press = useRef<{ thread: Thread; x: number; y: number; moved: boolean } | null>(null);
   const swallowClick = useRef(false);
 
-  const dayThreads = threads.filter((t) => t.level !== 'season' && t.date === day && t.realm === realm && inMode(t));
-  const tray = olympus ? dayThreads.filter((t) => t.horaSlot === null && t.cutAt === null) : [];
+  const dayThreads = threads.filter((t) => t.level !== 'season' && t.date === day && inView(t));
+  const tray = gaia ? dayThreads.filter((t) => t.horaSlot === null && t.cutAt === null) : [];
   const nowHour = day === today ? hour : -1;
 
-  // Olympus opens on the current hour.
+  // Gaia opens on the current hour.
   useEffect(() => {
-    if (realm !== 'olympus' || nowHour < 0) return;
+    if (realm !== 'gaia' || nowHour < 0) return;
     document.querySelector(`[data-slot="${Math.max(0, nowHour - 1)}"]`)?.scrollIntoView({ block: 'start' });
   }, [realm, nowHour]);
 
@@ -113,20 +120,19 @@ export function Hora() {
     <>
       <Header
         index="III"
-        title={olympus ? 'Hora' : 'Fallen Hours'}
-        subtitle={olympus ? 'Drag threads onto an hour' : 'Where planned hours went undone'}
+        title="Hora"
+        subtitle={SUBTITLE[realm]}
       />
       <Stepper {...stepper} />
 
-      {olympus ? (
-        tray.length === 0 ? (
-          <Empty>Every unfinished thread for this Dawn has an hour. Spin more in the Dawn view.</Empty>
-        ) : null
-      ) : (
-        <Section title="Underworld heatmap · all days">
-          <Heatmap threads={threads.filter(inMode)} />
+      {gaia && tray.length === 0 ? (
+        <Empty>Every unfinished thread for this Dawn has an hour. Spin more in the Dawn view.</Empty>
+      ) : null}
+      {realm === 'underworld' ? (
+        <Section title="Where threads fail · all days">
+          <Heatmap threads={threads} />
         </Section>
-      )}
+      ) : null}
 
       <div className="timeline" style={{ marginBottom: tray.length > 0 ? 150 : 0 }}>
         {Array.from({ length: 24 }, (_, h) => {
@@ -138,7 +144,7 @@ export function Hora() {
             <div key={h} className={cls} data-slot={h}>
               <span className="slot-time">{formatHora(h)}</span>
               <div className="slot-body">
-                {items.map((t) => (olympus ? <PlacedThread key={t.id} thread={t} /> : <ThreadRow key={t.id} thread={t} />))}
+                {items.map((t) => (t.realm === 'olympus' ? <PlacedThread key={t.id} thread={t} /> : <ThreadRow key={t.id} thread={t} />))}
                 {hover === h && drag ? <span className="slot-hint">Drop “{drag.thread.title}” here</span> : null}
                 {selected && hover === null ? (
                   <button className="btn ghost small" style={{ justifySelf: 'start' }} onClick={() => placeSelected(h)}>
@@ -161,7 +167,7 @@ export function Hora() {
               {tray.map((t) => (
                 <button
                   key={t.id}
-                  className={`drag-chip g-${t.mode}${drag?.thread.id === t.id ? ' lifted' : ''}`}
+                  className={`drag-chip s-active${drag?.thread.id === t.id ? ' lifted' : ''}`}
                   aria-pressed={selected === t.id}
                   onPointerDown={onPointerDown(t)}
                   onPointerMove={onPointerMove}
@@ -169,7 +175,7 @@ export function Hora() {
                   onPointerCancel={(e) => endPress(e, false)}
                   onClick={() => onChipClick(t)}
                 >
-                  {GUARDIANS[t.mode].icon} {t.title} <Coins n={t.crossings} />
+                  {t.title} <Coins n={t.crossings} />
                 </button>
               ))}
             </div>
@@ -179,7 +185,7 @@ export function Hora() {
 
       {drag ? (
         <div className="drag-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden>
-          {GUARDIANS[drag.thread.mode].icon} {drag.thread.title}
+          {drag.thread.title}
         </div>
       ) : null}
     </>

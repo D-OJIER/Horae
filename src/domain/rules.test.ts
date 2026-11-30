@@ -111,3 +111,16 @@ test('time helpers', () => {
   assert.equal(dayKeyInZone(new Date('2026-11-24T23:30:00Z'), 'Asia/Kolkata'), '2026-11-25');
   assert.equal(dayKeyInZone(new Date('2026-11-24T23:30:00Z'), 'America/New_York'), '2026-11-24');
 });
+
+test('realms sort threads by where they stand', async () => {
+  const { inRealm, threadState } = await import('./rules');
+  const active = { realm: 'olympus' as const, cutAt: null };
+  const done = { realm: 'olympus' as const, cutAt: 5 };
+  const failed = { realm: 'underworld' as const, cutAt: null };
+  const forgotten = { realm: 'lethe' as const, cutAt: null };
+  assert.deepEqual([active, done, failed, forgotten].map(threadState), ['active', 'done', 'failed', 'forgotten']);
+  assert.ok(inRealm(active, 'gaia') && !inRealm(done, 'gaia'));
+  assert.ok(inRealm(done, 'olympus') && !inRealm(active, 'olympus'));
+  assert.ok(inRealm(failed, 'underworld') && !inRealm(done, 'underworld'));
+  assert.ok([active, done, failed].every((t) => inRealm(t, 'chaos')) && !inRealm(forgotten, 'chaos'));
+});

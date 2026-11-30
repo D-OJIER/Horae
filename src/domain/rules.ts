@@ -75,3 +75,28 @@ export function awaitingCharon(all: Thread[], since: number): Thread[] {
     .filter((t) => t.realm === 'underworld' && t.descendedAt !== null && t.descendedAt > since)
     .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || (a.horaSlot ?? -1) - (b.horaSlot ?? -1));
 }
+
+/**
+ * The four realms you can look through:
+ * Gaia holds missions in progress, Olympus the ones completed, the Underworld the failed,
+ * and Chaos everything at once (except what drank from Lethe).
+ */
+export type ViewRealm = 'gaia' | 'olympus' | 'underworld' | 'chaos';
+export const VIEW_REALMS: ViewRealm[] = ['gaia', 'olympus', 'underworld', 'chaos'];
+
+/** Where a single thread stands. */
+export type ThreadState = 'active' | 'done' | 'failed' | 'forgotten';
+
+export function threadState(t: Pick<Thread, 'realm' | 'cutAt'>): ThreadState {
+  if (t.realm === 'lethe') return 'forgotten';
+  if (t.realm === 'underworld') return 'failed';
+  return t.cutAt === null ? 'active' : 'done';
+}
+
+export function inRealm(t: Pick<Thread, 'realm' | 'cutAt'>, view: ViewRealm): boolean {
+  const s = threadState(t);
+  if (view === 'gaia') return s === 'active';
+  if (view === 'olympus') return s === 'done';
+  if (view === 'underworld') return s === 'failed';
+  return s !== 'forgotten';
+}

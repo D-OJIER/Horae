@@ -1,44 +1,51 @@
 /* ===========================================================================
    HORAE · MYTHIC INTERFACE
-   The visual language from DESIGN.md: bone paper and ink, one loud accent per
-   guardian, skewed condensed type, hard shadows, zero radii, angular motion.
-   The app root carries data-mode (all | athena | hestia | hermes) and
-   data-realm (olympus | underworld). The Underworld is the same world, inverted.
+   The visual language from DESIGN.md: paper and ink, skewed condensed type,
+   hard shadows, zero radii, runic seals for motion.
+   The app root carries two independent switches:
+   - data-theme (light | dark): only the materials, paper or ink.
+   - data-realm (gaia | olympus | underworld | chaos): which missions you see,
+     and with it the accent, the posture of the type and the layout:
+     Gaia leans forward, Olympus stands upright and classical, the Underworld
+     is the mirror image, and Chaos will not sit straight.
    =========================================================================== */
 
 :root {
   --display: 'Archivo', 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif;
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --oracle: 'Cormorant Garamond', 'Iowan Old Style', Palatino, Georgia, serif;
-  --ink: #0c0b10;
   --bone: #ece6da;
   --danger: #c8261b;
   --ease-cut: cubic-bezier(0.77, 0, 0.18, 1);
-  --skew: -10deg;
   color-scheme: light;
 }
 
-/* ---- Realm and guardian tokens ------------------------------------------ */
+/* ---- Theme: the materials ------------------------------------------------ */
 .app {
-  /* Olympus: bone paper, ink, crimson for "All" */
   --bg: #ece6da; --surface: #f6f2e9; --surface-alt: #dcd4c4; --text: #0c0b10; --muted: #5a544a;
-  --line: #0c0b10; --shadow: #0c0b10; --accent: #c2185b; --on-accent: #fff;
-  --athena: #1f45d6; --hestia: #d4470f; --hermes: #2e6f6b;
-  --gap: 12px;
+  --line: #0c0b10; --shadow: #0c0b10; --on-accent: #fff;
+  /* One colour per fate, used for the realm accent and for each mission's stripe. */
+  --gaia: #1d7a4a; --olympus: #8a6400; --underworld: #6a3fd0; --chaos: #c2185b;
+  --accent: var(--gaia); --stripe: var(--accent);
+  --skew: -10deg; --gap: 12px;
 }
-.app[data-mode='athena'] { --bg: #e3e6ea; --surface: #f3f5f7; --surface-alt: #ccd3dc; --accent: #1f45d6; --gap: 8px; }
-.app[data-mode='hestia'] { --bg: #efe1cc; --surface: #faf2e6; --surface-alt: #e3cdac; --accent: #d4470f; --on-accent: #0c0b10; --gap: 16px; }
-.app[data-mode='hermes'] { --bg: #e5e7e1; --surface: #f4f5f1; --surface-alt: #cfd5cc; --accent: #2e6f6b; --gap: 12px; }
-
-.app[data-realm='underworld'] {
-  --bg: #0c0b10; --surface: #16141d; --surface-alt: #25212f; --text: #ede8f5; --muted: #a39bb5;
-  --line: #4a4360; --accent: #c9a6ff; --shadow: var(--accent); --on-accent: #0c0b10;
-  --athena: #7fa8ff; --hestia: #ff9a4d; --hermes: #6fd6c7;
+.app[data-theme='dark'] {
+  --bg: #0c0b10; --surface: #17151e; --surface-alt: #26222f; --text: #ede8f5; --muted: #a39bb5;
+  --line: #4a4360; --shadow: var(--accent); --on-accent: #0c0b10;
+  --gaia: #4fd18b; --olympus: #f2c94c; --underworld: #c9a6ff; --chaos: #ff5c93; --danger: #ff6b5e;
   color-scheme: dark;
 }
-.app[data-realm='underworld'][data-mode='athena'] { --accent: #7fa8ff; }
-.app[data-realm='underworld'][data-mode='hestia'] { --accent: #ff9a4d; }
-.app[data-realm='underworld'][data-mode='hermes'] { --accent: #6fd6c7; }
+
+/* ---- Realm: which fate you are looking at -------------------------------- */
+.app[data-realm='gaia'] { --accent: var(--gaia); }
+.app[data-realm='olympus'] { --accent: var(--olympus); --skew: 0deg; --shadow: var(--olympus); }
+.app[data-realm='underworld'] { --accent: var(--underworld); --skew: 10deg; }
+.app[data-realm='chaos'] { --accent: var(--chaos); --skew: -14deg; }
+
+.s-active { --stripe: var(--gaia); }
+.s-done { --stripe: var(--olympus); }
+.s-failed { --stripe: var(--underworld); }
+.s-forgotten { --stripe: var(--muted); }
 
 /* ---- Base ----------------------------------------------------------------- */
 * { box-sizing: border-box; }
@@ -63,7 +70,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
   position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0.09; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.app[data-realm='underworld'] .grain { mix-blend-mode: screen; opacity: 0.06; }
+.app[data-theme='dark'] .grain { mix-blend-mode: screen; opacity: 0.06; }
+.app[data-realm='chaos'] .grain { opacity: 0.15; }
 
 /* Editorial, asymmetric column: content hugs the left, the Horologion owns the right. */
 .page {
@@ -133,7 +141,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
   width: 100%; height: 100%; overflow: visible;
   transition: transform 1.1s var(--ease-cut);
 }
-.horologion[data-realm='underworld'] svg { transform: scaleY(-1) rotate(180deg); }
+.app[data-realm='underworld'] .horologion svg { transform: scaleY(-1) rotate(180deg); }
 .horologion * { fill: none; stroke: var(--text); vector-effect: non-scaling-stroke; }
 .horologion .spin-scroll { transform: rotate(calc(var(--scroll) * 0.03deg)); }
 .horologion .ring { opacity: 0.22; transition: opacity 0.6s, transform 0.2s linear; }
@@ -194,7 +202,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
   color: var(--accent); transform: translate(0.05em, 0.05em);
 }
 .subtitle { font-family: var(--oracle); font-style: italic; font-weight: 500; font-size: 21px; color: var(--muted); margin: 10px 0 0; }
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 4px 6px; }
 .chip {
   border: 2px solid var(--line); padding: 6px 13px; white-space: nowrap; cursor: pointer;
   font: 800 13px/1.2 var(--display); font-stretch: 85%; text-transform: uppercase; letter-spacing: 0.6px;
@@ -203,13 +210,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 }
 .chip:hover { transform: skewX(var(--skew)) translateY(-2px); }
 .chip[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: 3px 3px 0 var(--text); }
-.segment { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--line); background: var(--surface); }
-.segment button {
-  position: relative; border: 0; background: transparent; padding: 9px; cursor: pointer; color: var(--muted);
-  font: 800 14px/1 var(--display); font-stretch: 80%; text-transform: uppercase; letter-spacing: 2px;
-}
-.segment button[aria-pressed='true'] { color: var(--bg); background: var(--text); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
-.segment button + button[aria-pressed='true'] { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
 .note { color: var(--muted); font-size: 12.5px; margin: 0; }
 
 /* ---- Stepper -------------------------------------------------------------- */
@@ -251,7 +251,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /* ---- Threads -------------------------------------------------------------- */
 .thread {
-  background: var(--surface); border: 2px solid var(--line); border-left: 10px solid var(--guardian);
+  background: var(--surface); border: 2px solid var(--line); border-left: 10px solid var(--stripe);
   padding: calc(var(--gap) + 2px); display: grid; gap: 10px;
   box-shadow: 4px 4px 0 var(--shadow);
   transition: transform 0.15s var(--ease-cut), box-shadow 0.15s var(--ease-cut);
@@ -277,9 +277,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .check[aria-checked='true']::before { background: var(--accent); border-color: var(--accent); transform: rotate(225deg); }
 .coins { font: 800 12px var(--display); color: var(--muted); white-space: nowrap; letter-spacing: 1px; }
 .coins.warn { color: var(--danger); }
-.g-athena { --guardian: var(--athena); }
-.g-hestia { --guardian: var(--hestia); }
-.g-hermes { --guardian: var(--hermes); }
 
 textarea, input[type='text'], input[type='date'], input[type='password'] {
   width: 100%; background: var(--surface); border: 2px solid var(--line); border-radius: 0;
@@ -290,7 +287,7 @@ input:invalid { border-color: var(--danger); }
 
 /* ---- Labours -------------------------------------------------------------- */
 .labour {
-  position: relative; background: var(--surface); border: 2px solid var(--line); border-top: 12px solid var(--guardian);
+  position: relative; background: var(--surface); border: 2px solid var(--line); border-top: 12px solid var(--stripe);
   padding: calc(var(--gap) + 8px); display: grid; gap: 12px; box-shadow: 6px 6px 0 var(--shadow);
 }
 .labour h3 {
@@ -316,7 +313,7 @@ input:invalid { border-color: var(--danger); }
   font: 800 11px/1 var(--display); text-transform: uppercase; letter-spacing: 2px;
 }
 .tabbar a:hover { opacity: 0.9; }
-.tabbar a .glyph { font: 900 22px/1 var(--display); font-stretch: 62%; letter-spacing: 0; }
+.tabbar a .glyph { width: 24px; height: 24px; justify-self: center; stroke-width: 1.7; }
 .tabbar a[aria-current='page'] { opacity: 1; color: var(--on-accent); }
 .tabbar a[aria-current='page']::before {
   content: ''; position: absolute; inset: 4px 8px; z-index: -1; background: var(--accent); transform: skewX(var(--skew));
@@ -343,7 +340,7 @@ input:invalid { border-color: var(--danger); }
 .slot-body { flex: 1; display: grid; gap: 6px; align-content: start; }
 .slot-hint { color: var(--accent); font: 800 12px var(--display); text-transform: uppercase; letter-spacing: 1.5px; padding-top: 6px; }
 .placed {
-  display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--line); border-left: 8px solid var(--guardian);
+  display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--line); border-left: 8px solid var(--stripe);
   padding: 6px 10px; box-shadow: 3px 3px 0 var(--shadow);
 }
 .placed .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -360,7 +357,7 @@ input:invalid { border-color: var(--danger); }
 }
 .drag-chip {
   touch-action: none; user-select: none; cursor: grab; padding: 8px 12px;
-  background: var(--surface); border: 2px solid var(--line); border-left: 8px solid var(--guardian);
+  background: var(--surface); border: 2px solid var(--line); border-left: 8px solid var(--stripe);
   font-weight: 700; display: inline-flex; gap: 6px; align-items: center; transform: skewX(var(--skew));
   box-shadow: 3px 3px 0 var(--shadow);
 }
@@ -443,7 +440,7 @@ dialog.sheet::backdrop {
 .sheet-row.head .today { color: var(--accent); }
 .rite-name {
   grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  border-left: 8px solid var(--guardian); padding: 8px 0 2px 10px; font-weight: 700; font-size: 16px;
+  border-left: 8px solid var(--stripe); padding: 8px 0 2px 10px; font-weight: 700; font-size: 16px;
 }
 .rite-name small { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font: 800 11px var(--display); text-transform: uppercase; letter-spacing: 1.2px; white-space: nowrap; }
 .sheet-row .cell {
@@ -452,7 +449,7 @@ dialog.sheet::backdrop {
   font-size: 18px; font-weight: 900; transition: transform 0.15s var(--ease-cut), background-color 0.15s;
 }
 .sheet-row button.cell:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--shadow); }
-.sheet-row .cell.kept { background: var(--guardian); border-color: var(--text); animation: stamp 0.3s var(--ease-cut); }
+.sheet-row .cell.kept { background: var(--stripe); border-color: var(--text); animation: stamp 0.3s var(--ease-cut); }
 .sheet-row .cell.late { color: var(--danger); background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--danger) 18%, transparent) 5px 7px); }
 .sheet-row .cell.today { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sheet-row .cell:disabled { opacity: 0.35; cursor: default; }
@@ -467,10 +464,104 @@ dialog.sheet::backdrop {
 .rite-form { display: grid; gap: 12px; padding: 16px; border: 2px dashed var(--line); }
 .chip.day { padding: 6px 9px; min-width: 46px; }
 
+/* ---- Realm switch ---------------------------------------------------------- */
+.header-tools { display: flex; gap: 8px; flex: none; margin-top: 4px; }
+.header-tools .btn { margin-top: 0; }
+.btn.icon-only { padding: 5px 9px; display: grid; place-items: center; }
+.btn.icon-only .glyph { width: 20px; height: 20px; }
+.realms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.realm-gaia { --rc: var(--gaia); }
+.realm-olympus { --rc: var(--olympus); }
+.realm-underworld { --rc: var(--underworld); }
+.realm-chaos { --rc: var(--chaos); }
+.realm {
+  display: grid; justify-items: center; gap: 3px; padding: 8px 4px 7px; cursor: pointer; min-width: 0;
+  background: var(--surface); color: var(--text); border: 2px solid var(--line);
+  transform: skewX(var(--skew)); transition: transform 0.2s var(--ease-cut), background-color 0.2s, box-shadow 0.2s;
+}
+.realm .glyph { width: 26px; height: 26px; color: var(--rc); }
+.realm-name { font: 900 15px/1 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; max-width: 100%; }
+@media (max-width: 420px) { .realm-name { font-size: 13.5px; } }
+.realm-holds { font: 700 9.5px/1 var(--display); text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); white-space: nowrap; }
+.realm:hover { transform: skewX(var(--skew)) translateY(-2px); }
+.realm[aria-pressed='true'] { background: var(--rc); border-color: var(--text); color: var(--on-accent); box-shadow: 4px 4px 0 var(--text); --spd: 0.3; }
+.realm[aria-pressed='true'] .glyph, .realm[aria-pressed='true'] .realm-holds { color: var(--on-accent); }
+@media (max-width: 380px) { .realm-holds { font-size: 8.5px; letter-spacing: 0.6px; } }
+
+/* ---- Living glyphs ------------------------------------------------------- */
+.glyph {
+  --spd: inherit; display: block; overflow: visible; fill: none; stroke: currentColor;
+  stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter;
+}
+.app { --spd: 1; }
+.glyph .solid { fill: currentColor; stroke: none; }
+.glyph-gaia .orbit { stroke-dasharray: 2.5 3; stroke-width: 1.2; animation: turn calc(14s * var(--spd)) linear infinite; }
+.glyph-olympus .rays { animation: turn calc(24s * var(--spd)) linear infinite; }
+.glyph-underworld .sink { animation: sink calc(4s * var(--spd)) ease-in-out infinite; }
+.glyph-chaos .whirl { animation: turn calc(10s * var(--spd)) linear infinite reverse; }
+.glyph-season .turn { animation: turn calc(36s * var(--spd)) linear infinite; }
+.glyph-dawn .rise { animation: rise calc(5s * var(--spd)) ease-in-out infinite; }
+.glyph-hora .flip { animation: flip calc(7s * var(--spd)) var(--ease-cut) infinite; }
+.glyph-rites .turn { animation: turn calc(18s * var(--spd)) linear infinite; }
+.glyph-theme .shade { transform: translateX(19px); transition: transform 0.6s var(--ease-cut); }
+.glyph-theme.is-dark .shade { transform: translateX(5px); }
+.tabbar a[aria-current='page'] { --spd: 0.35; }
+@keyframes sink { 50% { transform: translateY(2.5px); } }
+@keyframes rise { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-1.5px); } }
+@keyframes flip { 0%, 75% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
+
+/* ---- Realm postures ------------------------------------------------------ */
+/* Olympus: upright and classical. Serif capitals, double rules, golden shadows. */
+.app[data-realm='olympus'] .title {
+  font-family: var(--oracle); font-style: italic; font-weight: 600; font-stretch: normal;
+  letter-spacing: 1px; line-height: 0.85; font-size: clamp(60px, 17vw, 132px); transform: none;
+}
+.app[data-realm='olympus'] .thread,
+.app[data-realm='olympus'] .labour { border-style: double; border-width: 5px; border-left: 10px solid var(--stripe); }
+.app[data-realm='olympus'] .labour { border-left-width: 5px; border-top: 12px solid var(--stripe); }
+.app[data-realm='olympus'] .section-title { box-shadow: 0 4px 0 var(--accent); }
+.app[data-realm='olympus'] .thread-title.cut { text-decoration: none; color: var(--text); }
+.app[data-realm='olympus'] .thread-title.cut::before { content: '✦ '; color: var(--accent); }
+
+/* Underworld: the mirror image. The column moves right, stripes move to the right edge,
+   the Horologion hangs upside down on the left. */
+.app[data-realm='underworld'] .page,
+.app[data-realm='underworld'] .tray-inner { margin-left: auto; margin-right: max(0px, calc((100vw - 760px) * 0.22)); }
+.app[data-realm='underworld'] .header-top { flex-direction: row-reverse; }
+.app[data-realm='underworld'] .heading { text-align: right; }
+.app[data-realm='underworld'] .title { transform-origin: right bottom; transform: skewX(var(--skew)) rotate(1.5deg); }
+.app[data-realm='underworld'] .title::before { transform: translate(-0.05em, 0.05em); }
+.app[data-realm='underworld'] .empty { text-align: right; }
+.app[data-realm='underworld'] .stepper .label { text-align: right; padding: 0 6px 0 0; }
+.app[data-realm='underworld'] .section-head { flex-direction: row-reverse; }
+.app[data-realm='underworld'] .section-title { box-shadow: -5px 0 0 var(--accent); }
+.app[data-realm='underworld'] :is(.thread, .placed) { border-left: 2px solid var(--line); border-right: 10px solid var(--stripe); }
+.app[data-realm='underworld'] :is(.thread, .placed, .btn, .drag-chip) { box-shadow: -4px 4px 0 var(--shadow); }
+.app[data-realm='underworld'] .thread:hover { transform: translate(2px, -2px); box-shadow: -6px 6px 0 var(--shadow); }
+.app[data-realm='underworld'] .horologion { right: auto; left: -170px; }
+@media (min-width: 1100px) { .app[data-realm='underworld'] .horologion { left: -60px; } }
+
+/* Chaos: nothing sits straight. Rows tilt, the title trembles, the rings run free. */
+.app[data-realm='chaos'] :is(.thread, .labour, .placed):nth-child(odd) { rotate: -0.8deg; }
+.app[data-realm='chaos'] :is(.thread, .labour, .placed):nth-child(even) { rotate: 0.7deg; }
+.app[data-realm='chaos'] .title { animation: tremble 4s steps(1) infinite; }
+.app[data-realm='chaos'] .title::before { transform: translate(0.08em, 0.03em); }
+.app[data-realm='chaos'] .section-title:nth-of-type(odd) { rotate: -2deg; }
+.app[data-realm='chaos'] .horologion .ring-season { animation: turn 50s linear infinite; }
+.app[data-realm='chaos'] .horologion .ring-dawn { animation: turn 36s linear infinite reverse; }
+.app[data-realm='chaos'] .horologion .ring-hora { animation: turn 20s linear infinite; }
+@keyframes tremble {
+  0%, 88%, 100% { translate: 0 0; }
+  90% { translate: 3px -2px; }
+  93% { translate: -3px 1px; }
+  96% { translate: 1px 2px; }
+}
+
 /* ---- Accessibility -------------------------------------------------------- */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .glyph *, .app[data-realm='chaos'] .title, .app[data-realm='chaos'] .horologion .ring { animation: none !important; }
   .seal { display: none; }
   dialog.sheet, .tabbar a[aria-current='page']::before, .sheet-row .cell.kept { animation: none; }
   .horologion, .horologion svg, .horologion .ring { transition: none; }

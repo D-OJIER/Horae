@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  inRealm,
+  VIEW_REALMS,
   awaitingCharon,
   carryBackPatch,
   descentPatch,
@@ -10,7 +12,7 @@ import {
 } from './domain/rules';
 import { dayKey } from './domain/time';
 import type { DayKey, Thread, ThreadPatch } from './domain/types';
-import { HoraeContext, type HoraeValue, type ModeFilter, type SpinInput } from './context';
+import { HoraeContext, type HoraeValue, type SpinInput, type Theme, type ViewRealm } from './context';
 import { mergeMeta, mergeThreads, type SyncDoc } from './sync/merge';
 import { useGistSync } from './sync/useGistSync';
 
@@ -19,7 +21,9 @@ const PREFS_KEY = 'horae.prefs.v1';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface Prefs {
-  mode: ModeFilter;
+  realm: ViewRealm;
+  /** null until chosen: follow the device's setting. */
+  theme: Theme | null;
   /** Demo clock: days added to the real date ("fast-forward to midnight"). */
   offsetDays: number;
   /** Last time the user finished Charon's crossing (ms). */
@@ -28,7 +32,22 @@ interface Prefs {
   charonSeenDay: DayKey | null;
 }
 
-const DEFAULT_PREFS: Prefs = { mode: 'all', offsetDays: 0, lastCharonAt: 0, charonSeenDay: null };
+const DEFAULT_PREFS: Prefs = { realm: 'gaia', theme: null, offsetDays: 0, lastCharonAt: 0, charonSeenDay: null };
+
+const deviceTheme = (): Theme => {
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+};
+
+function loadPrefs(): Prefs {
+  const p = { ...DEFAULT_PREFS, ...load<Partial<Prefs>>(PREFS_KEY, {}) };
+  // Older saves used 'olympus' for the planning view; anything unknown starts in Gaia.
+  if (!VIEW_REALMS.includes(p.realm)) p.realm = 'gaia';
+  return p;
+}
 
 // Browser storage can be missing or blocked (private windows, previews); the app still works in memory.
 function load<T>(key: string, fallback: T): T {
@@ -78,11 +97,10 @@ function descend(threads: Thread[], today: DayKey): Thread[] {
 const todayFor = (now: number, offsetDays: number) => dayKey(new Date(now + offsetDays * DAY_MS));
 
 export function HoraeProvider({ children }: { children: ReactNode }) {
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...DEFAULT_PREFS, ...load(PREFS_KEY, {}) }));
+  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const [now, setNow] = useState(() => Date.now());
   const today = todayFor(now, prefs.offsetDays);
   const [threads, setThreads] = useState<Thread[]>(() => load<Thread[]>(THREADS_KEY, []));
-  const [realm, setRealm] = useState<'olympus' | 'underworld'>('olympus');
 
   // Another device's changes arrive here: keep the newer copy of every thread.
   const applyRemote = useCallback((doc: SyncDoc) => {
@@ -118,7 +136,7 @@ export function HoraeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === THREADS_KEY && e.newValue) setThreads(JSON.parse(e.newValue));
-      if (e.key === PREFS_KEY && e.newValue) setPrefs({ ...DEFAULT_PREFS, ...JSON.parse(e.newValue) });
+      if (e.key === PREFS_KEY && e.newValue) setPrefs(loadPrefs());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -138,11 +156,11 @@ export function HoraeProvider({ children }: { children: ReactNode }) {
       today,
       hour: new Date(now).getHours(),
       offsetDays: prefs.offsetDays,
-      mode: prefs.mode,
-      setMode: (m) => updatePrefs({ mode: m }),
-      realm,
-      setRealm,
-      inMode: (t) => prefs.mode === 'all' || t.mode === prefs.mode,
+      realm: prefs.realm,
+      setRealm: (r) => updatePrefs({ realm: r }),
+      inView: (t) => inRealm(t, prefs.realm),
+      theme: prefs.theme ?? deviceTheme(),
+      setTheme: (theme) => updatePrefs({ theme }),
       charonQueue,
       charonDue: charonQueue.length > 0 && prefs.charonSeenDay !== today,
 
@@ -177,7 +195,7 @@ export function HoraeProvider({ children }: { children: ReactNode }) {
         syncNow: () => void syncNow(),
       },
     };
-  }, [threads, prefs, today, now, realm, patch, syncConfig, syncStatus, connect, disconnect, syncNow, setThreads, setRealm]);
+  }, [threads, prefs, today, now, patch, syncConfig, syncStatus, connect, disconnect, syncNow, setThreads]);
 
   return <HoraeContext.Provider value={value}>{children}</HoraeContext.Provider>;
 }

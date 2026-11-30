@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { formatHora, isDayKey, lastDayOfMonth, monthOf } from '../domain/time';
-import { MODES, type Level, type Mode } from '../domain/types';
-import { GUARDIANS } from '../guardians';
+import type { Level } from '../domain/types';
 import { useHorae } from '../context';
 
 export interface SpinPreset {
@@ -19,16 +18,16 @@ const LEVELS: { level: Level; label: string }[] = [
 
 /** Spin a thread (Clotho) and measure it (Lachesis). Render it only while open. */
 export function SpinDialog({ preset, onClose }: { preset: SpinPreset; onClose(): void }) {
-  const { today, mode: filter, spin } = useHorae();
+  const { today, spin } = useHorae();
   const ref = useRef<HTMLDialogElement>(null);
   const isChild = preset.parentId != null;
   const initialLevel = preset.level ?? 'dawn';
   const defaultDate = (l: Level) => (l === 'season' ? lastDayOfMonth(monthOf(today)) : today);
 
   const [title, setTitle] = useState('');
-  const [mode, setMode] = useState<Mode>(filter === 'all' ? 'athena' : filter);
   const [level, setLevel] = useState<Level>(initialLevel);
   const [date, setDate] = useState(preset.date ?? defaultDate(initialLevel));
+  // A Labour's thread can wait to be pulled onto a Dawn; any day mission can go without a deadline.
   const [unplanned, setUnplanned] = useState(isChild && preset.date === null);
   const [slot, setSlot] = useState(() => Math.min(new Date().getHours() + 1, 23));
 
@@ -37,7 +36,7 @@ export function SpinDialog({ preset, onClose }: { preset: SpinPreset; onClose():
     if (d && !d.open) d.showModal();
   }, []);
 
-  const datelessChild = isChild && unplanned;
+  const datelessChild = level === 'dawn' && unplanned;
   const canSpin = title.trim().length > 0 && (datelessChild || isDayKey(date));
 
   const submit = (e: FormEvent) => {
@@ -45,7 +44,7 @@ export function SpinDialog({ preset, onClose }: { preset: SpinPreset; onClose():
     if (!canSpin) return;
     spin({
       title,
-      mode,
+      mode: 'hermes',
       level,
       date: datelessChild ? null : date,
       horaSlot: level === 'hora' ? slot : null,
@@ -74,15 +73,6 @@ export function SpinDialog({ preset, onClose }: { preset: SpinPreset; onClose():
           onChange={(e) => setTitle(e.target.value)}
           placeholder={level === 'season' ? 'Finish the internship report' : 'Write the methodology section'}
         />
-
-        <span className="field-label">Guardian</span>
-        <div className="row">
-          {MODES.map((m) => (
-            <button type="button" key={m} className="chip" aria-pressed={m === mode} onClick={() => setMode(m)}>
-              {GUARDIANS[m].icon} {GUARDIANS[m].name} · {GUARDIANS[m].domain}
-            </button>
-          ))}
-        </div>
 
         {isChild ? (
           <div className="row">
@@ -114,6 +104,17 @@ export function SpinDialog({ preset, onClose }: { preset: SpinPreset; onClose():
             </div>
           </>
         )}
+
+        {!isChild && level === 'dawn' ? (
+          <div className="row" role="group" aria-label="Deadline">
+            <button type="button" className="chip" aria-pressed={!unplanned} onClick={() => setUnplanned(false)}>
+              On a day
+            </button>
+            <button type="button" className="chip" aria-pressed={unplanned} onClick={() => setUnplanned(true)}>
+              No deadline
+            </button>
+          </div>
+        ) : null}
 
         {!datelessChild ? (
           <label style={{ display: 'grid', gap: 6 }}>
