@@ -7,6 +7,8 @@ import { Hora } from './views/Hora';
 import { Rites } from './views/Rites';
 import { Horologion } from './components/Horologion';
 import { Seal } from './components/Seal';
+import { Breaking } from './components/Breaking';
+import { firstOpenOfSession } from './session';
 import { ViewGlyph } from './components/Glyphs';
 import { Season } from './views/Season';
 
@@ -17,6 +19,9 @@ const TABS = [
   { id: 'rites', label: 'Rites' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
+
+// Decided once per page load: the breaking splash shows on the first open of a session only.
+const BREAK_ON_OPEN = firstOpenOfSession();
 
 // Tabs live in the URL hash, so the app works from any sub-path (GitHub Pages) with no server rewrites.
 const tabFromHash = (): Tab => {
@@ -41,6 +46,15 @@ function Shell() {
   // Charon's screen always belongs to the Underworld.
   const shownRealm = charonDue ? 'underworld' : realm;
 
+  // On a session's first open the breaking splash plays instead of the seal; the seal returns
+  // with the first change of view or realm.
+  const [breaking, setBreaking] = useState(BREAK_ON_OPEN);
+  const sealKey = `${tab}-${shownRealm}-${charonDue}`;
+  const [firstSealKey] = useState(sealKey);
+  const [moved, setMoved] = useState(false);
+  if (!moved && sealKey !== firstSealKey) setMoved(true);
+  const showSeal = !BREAK_ON_OPEN || moved;
+
   // The browser chrome follows the chosen theme.
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0b10' : '#ece6da');
@@ -54,7 +68,8 @@ function Shell() {
     <div className="app" data-theme={theme} data-realm={shownRealm}>
       <div className="grain" aria-hidden />
       {/* A seal is drawn and broken whenever the view or the realm changes. */}
-      <Seal key={`${tab}-${shownRealm}-${charonDue}`} kind={charonDue ? 'charon' : tab} />
+      {showSeal ? <Seal key={sealKey} kind={charonDue ? 'charon' : tab} /> : null}
+      {breaking ? <Breaking onDone={() => setBreaking(false)} /> : null}
       {charonDue ? (
         <Charon />
       ) : (

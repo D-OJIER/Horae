@@ -589,10 +589,73 @@ dialog.sheet::backdrop {
   96% { translate: 1px 2px; }
 }
 
+/* ---- Breaking splash (first open of a session) ------------------------------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.breaking { position: fixed; inset: 0; z-index: 65; cursor: pointer; }
+.breaking-scene {
+  position: fixed; inset: 0; display: grid; align-content: center;
+  padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
+  background: var(--bg); color: var(--text);
+}
+.breaking-quote { margin: 0 auto; max-width: min(18em, 100%); font-size: clamp(30px, 8vw, 60px); }
+.breaking-quote blockquote {
+  margin: 0; font-family: var(--oracle); font-style: italic; font-weight: 500;
+  line-height: 1.18; text-wrap: balance;
+}
+.breaking-quote figcaption {
+  margin-top: 0.9em; font: 800 clamp(11px, 1.6vw, 14px)/1.2 var(--display); text-transform: uppercase;
+  letter-spacing: 3px; color: var(--muted);
+}
+.breaking-quote figcaption::before { content: ''; display: inline-block; width: 2.4em; height: 2px; margin: 0 0.8em 0.25em 0; background: var(--accent); vertical-align: middle; }
+/* The redaction: the hidden word keeps its width, a black bar covers it, runes flicker inside. */
+.redact {
+  position: relative; display: inline-block; white-space: nowrap; line-height: 1;
+  padding: 0.06em 0.1em; margin: 0 0.02em; background: #050407; vertical-align: -0.08em;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+}
+.redact-word { color: transparent; user-select: none; }
+.redact svg { position: absolute; inset: 16% 6%; width: 88%; height: 68%; overflow: visible; }
+.redact path {
+  fill: none; stroke: #b9b2c6; stroke-width: 1.7; stroke-linecap: square; vector-effect: non-scaling-stroke;
+}
+.redact.glitch { transform: translateX(0.08em) skewX(-14deg); clip-path: polygon(0 0, 100% 0, 100% 38%, 0 46%, 0 58%, 100% 52%, 100% 100%, 0 100%); }
+.redact.glitch path { stroke: var(--accent); }
+.redact.flare path { stroke: var(--accent); filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 8px var(--accent)); }
+.redact.flare { box-shadow: 0 0 0 2px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Shards: each a copy of the scene clipped to its outline. Outer shards fall first. */
+.shard { position: fixed; inset: 0; will-change: transform; }
+.phase-fall .shard { animation: shard-fall 420ms cubic-bezier(0.45, 0, 0.9, 0.55) var(--delay) both; }
+.phase-fall .shard.core { z-index: 2; animation: core-fall 280ms cubic-bezier(0.5, 0, 0.9, 0.6) var(--delay) both; }
+@keyframes shard-fall {
+  0% { transform: none; }
+  18% { transform: translate(calc(var(--dx) * 0.06), -10px) rotate(calc(var(--rot) * 0.08)); }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+@keyframes core-fall {
+  0% { transform: scale(1.06); }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.9); }
+}
+/* Cracks spread outward from the redaction, then vanish as the shards part. */
+.cracks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+.cracks path {
+  fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linejoin: miter; stroke-linecap: square;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: crack-spread 240ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.phase-fall .cracks { opacity: 0; transition: opacity 120ms; }
+@keyframes crack-spread { to { stroke-dashoffset: 0; } }
+/* Skipped, or the calm version for reduced motion: just fade. */
+.breaking.phase-fade { opacity: 0; transition: opacity var(--skip-fade) ease-out; pointer-events: none; }
+.breaking.calm.phase-fade { transition-duration: var(--calm-fade); }
+
 /* ---- Accessibility -------------------------------------------------------- */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .shard, .cracks path { animation: none !important; }
   .glyph *, .app[data-realm='chaos'] .title, .app[data-realm='chaos'] .horologion .ring { animation: none !important; }
   .seal { display: none; }
   dialog.sheet, .tabbar a[aria-current='page']::before, .sheet-row .cell.kept { animation: none; }
