@@ -111,11 +111,13 @@ a { color: var(--accent); text-underline-offset: 3px; }
 }
 .seal .draw {
   fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter;
-  stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke;
+  /* No non-scaling-stroke here: the carve uses pathLength dashes, which must scale with the drawing. */
+  stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: carve 0.34s cubic-bezier(0.6, 0, 0.3, 1) var(--d, 0s) forwards;
 }
 .seal .draw.heavy { stroke-width: 5; }
-.seal .rune { stroke-width: 2.2; }
+/* Runes are drawn at 1.25× (see RUNE_SCALE), so 1.6 here is the same 2-unit line as the rings. */
+.seal .rune { stroke-width: 1.6; }
 .seal .sigil .draw { stroke: var(--accent); stroke-width: 3; }
 .seal .notch { fill: var(--accent); opacity: 0; animation: appear 0.2s 0.3s forwards; }
 .seal .ripple {

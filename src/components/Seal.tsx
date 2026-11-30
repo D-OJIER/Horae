@@ -1,29 +1,47 @@
 import type { CSSProperties } from 'react';
+import { inscription } from '../domain/runes';
 
 export type SealKind = 'season' | 'dawn' | 'hora' | 'rites' | 'charon';
 
 /*
- * Staves for the inscription ring. Each glyph sits in a 6 × 16 cell: a vertical stave with
- * branches, in the manner of carved runes, but drawn for Horae rather than copied from a script.
+ * Elder Futhark, drawn as strokes so each rune can be carved in like the rest of the seal.
+ * Every rune sits in an 8 × 16 cell (x 0–8, y 0–16, top at y 0), its stave on the centre line.
  */
-const GLYPHS = [
-  'M3 0V16M3 4L7 0',
-  'M3 0V16M3 3L7 7L3 11',
-  'M3 0V16M3 8L7 4M3 8L-1 4',
-  'M0 0L6 16M6 0L0 16',
-  'M3 0V16M0 5H6M0 11H6',
-  'M3 0V16M3 0L7 4M3 6L7 10',
-  'M0 4L3 0L6 4L3 8L0 4M3 8V16',
-  'M0 0V16M6 0V16M0 4L6 12',
-  'M3 0V16M3 16L0 12M3 16L6 12',
-  'M3 0L6 8L3 16L0 8Z',
-  'M0 0L6 6L0 12M6 4V16',
-  'M3 0V16M-1 2L3 6L7 2',
-];
+const RUNE_PATHS: Record<string, string> = {
+  ᚨ: 'M4 0V16M4 0L8 4M4 5L8 9', // ansuz · A
+  ᛒ: 'M2 0V16M2 0L7 4L2 8L7 12L2 16', // berkanan · B
+  ᚲ: 'M7 3L2 8L7 13', // kaunan · C, K
+  ᛞ: 'M0 0V16M8 0V16M0 0L8 16M8 0L0 16', // dagaz · D
+  ᛖ: 'M1 16V0L4 5L7 0V16', // ehwaz · E
+  ᚷ: 'M0 0L8 16M8 0L0 16', // gebo · G
+  ᚺ: 'M1 0V16M7 0V16M1 5L7 11', // hagalaz · H
+  ᛁ: 'M4 0V16', // isaz · I
+  ᛚ: 'M3 0V16M3 0L8 5', // laguz · L
+  ᛗ: 'M0 0V16M8 0V16M0 0L8 8M8 0L0 8', // mannaz · M
+  ᚾ: 'M4 0V16M1 5L7 11', // naudiz · N
+  ᛟ: 'M4 0L8 5L1 16M4 0L0 5L7 16', // othala · O
+  ᛈ: 'M1 0V16M1 0L5 4L8 1M1 16L5 12L8 15', // perthro · P
+  ᚱ: 'M2 0V16M2 0L7 4L2 8L7 16', // raido · R
+  ᛊ: 'M6 0L2 7L6 9L2 16', // sowilo · S
+  ᛏ: 'M4 0V16M0 4L4 0L8 4', // tiwaz · T
+  ᚢ: 'M1 16V0L7 5V16', // uruz · U
+  ᚹ: 'M2 0V16M2 0L7 4L2 8', // wunjo · V, W
+  '᛫': 'M5.4 8A1.4 1.4 0 1 1 2.6 8A1.4 1.4 0 1 1 5.4 8', // separator dot
+};
 
-/** Each seal carries its own inscription: the same staves, read from a different starting point. */
-const OFFSET: Record<SealKind, number> = { season: 0, dawn: 3, hora: 6, rites: 9, charon: 5 };
-const RUNES = 28;
+/** Each seal is inscribed with a Latin motto in Elder Futhark, going round the whole ring. */
+const MOTTOS: Record<SealKind, string> = {
+  season: 'OMNIA TEMPUS HABENT', // everything has its season
+  dawn: 'AURORA MUSIS AMICA', // dawn is a friend to the Muses
+  hora: 'UTERE HORA', // use the hour
+  rites: 'GUTTA CAVAT LAPIDEM', // the drop wears away the stone
+  charon: 'MEMENTO MORI', // remember you will die
+};
+const RINGS = Object.fromEntries(Object.entries(MOTTOS).map(([k, m]) => [k, inscription(m)])) as Record<SealKind, string[]>;
+
+/** Runes stand on a band between r 150 and r 170, midway between the rings at r 140 and r 180: the same size on every seal, tops facing out. */
+const RUNE_SCALE = 1.25;
+const RUNE_TOP = -170;
 
 const TAU = Math.PI * 2;
 const f = (n: number) => n.toFixed(2);
@@ -64,7 +82,7 @@ const SIGILS: Record<SealKind, string[]> = {
  * Remount it (with a key) to play it again.
  */
 export function Seal({ kind }: { kind: SealKind }) {
-  const off = OFFSET[kind];
+  const ring = RINGS[kind];
   return (
     <div className="seal" aria-hidden>
       <svg viewBox="-200 -200 400 400">
@@ -72,14 +90,15 @@ export function Seal({ kind }: { kind: SealKind }) {
           <path pathLength={1} className="draw heavy" d={circle(192)} />
           <path pathLength={1} className="draw" d={circle(180)} style={{ '--d': '0.05s' } as CSSProperties} />
           <g className="runes">
-            {Array.from({ length: RUNES }, (_, i) => (
+            {ring.map((rune, i) => (
               <path
                 key={i}
                 pathLength={1}
-                className="draw rune"
-                d={GLYPHS[(i + off) % GLYPHS.length]}
-                transform={`rotate(${(i * 360) / RUNES}) translate(-3.6 -168) scale(1.2)`}
-                style={{ '--d': `${0.08 + i * 0.008}s` } as CSSProperties}
+                className={rune === '᛫' ? 'draw rune separator' : 'draw rune'}
+                d={RUNE_PATHS[rune]}
+                // Evenly round the full circle: mark i at i/n of a turn, so the last meets the first.
+                transform={`rotate(${f((i * 360) / ring.length)}) translate(${-4 * RUNE_SCALE} ${RUNE_TOP}) scale(${RUNE_SCALE})`}
+                style={{ '--d': `${f(0.06 + (i / ring.length) * 0.3)}s` } as CSSProperties}
               />
             ))}
           </g>
