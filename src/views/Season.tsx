@@ -4,25 +4,24 @@ import { SpinDialog, type SpinPreset } from '../components/SpinDialog';
 import { Empty, Header, ProgressBar, Section, Stepper } from '../components/ui';
 import { labourProgress } from '../domain/rules';
 import { addMonths, formatDay, formatMonth, monthOf } from '../domain/time';
-import { MODES, type Thread } from '../domain/types';
-import { GUARDIANS } from '../guardians';
+import { threadState } from '../domain/rules';
+import type { Thread } from '../domain/types';
 import { useHorae } from '../context';
 
 function LabourCard({ labour, onSpinChild }: { labour: Thread; onSpinChild(): void }) {
-  const { threads, mode, cut, uncut } = useHorae();
+  const { threads, cut, uncut } = useHorae();
   const [open, setOpen] = useState(false);
   const { done, total } = labourProgress(labour, threads);
-  const g = GUARDIANS[labour.mode];
   const isCut = labour.cutAt !== null;
   const children = threads
     .filter((t) => t.parentId === labour.id && t.realm !== 'lethe')
     .sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9'));
 
   return (
-    <article className={`labour g-${labour.mode}`}>
+    <article className={`labour s-${threadState(labour)}`}>
       <div>
         <p className="note">
-          {mode === 'all' ? `${g.icon} ${g.name} · ` : ''}due {formatDay(labour.date!)}
+          due {formatDay(labour.date!)}
         </p>
         <h3 className={isCut ? 'cut' : ''}>{labour.title}</h3>
       </div>
@@ -47,23 +46,38 @@ function LabourCard({ labour, onSpinChild }: { labour: Thread; onSpinChild(): vo
   );
 }
 
+const SUBTITLE = {
+  odyssey: 'Labours in progress this month',
+  olympus: 'Labours completed this month',
+  underworld: 'Labours that slipped this month',
+  chaos: 'Every Labour of the month, whatever its fate',
+} as const;
+const SECTION = { odyssey: 'Labours', olympus: 'Completed Labours', underworld: 'Slipped Labours', chaos: 'All Labours' } as const;
+const EMPTY = {
+  odyssey: 'No Labours in progress this Season. Spin one to begin.',
+  olympus: 'No Labour completed this month yet.',
+  underworld: 'No Labour slipped this month.',
+  chaos: 'No Labours this month.',
+} as const;
+
 export function Season() {
-  const { threads, today, realm, inMode } = useHorae();
+  const { threads, today, realm, inView } = useHorae();
   const [month, setMonth] = useState(() => monthOf(today));
   const [preset, setPreset] = useState<SpinPreset | null>(null);
 
   const inMonth = (t: Thread) => t.date !== null && monthOf(t.date) === month;
   const labours = threads
-    .filter((t) => t.level === 'season' && t.realm === realm && inMonth(t) && inMode(t))
+    .filter((t) => t.level === 'season' && inView(t) && inMonth(t))
     .sort((a, b) => a.date!.localeCompare(b.date!));
-  const fallen = threads.filter((t) => t.realm === 'underworld' && t.level !== 'season' && inMonth(t) && inMode(t));
-  const olympus = realm === 'olympus';
+  const fallen = threads.filter((t) => t.realm === 'underworld' && t.level !== 'season' && inMonth(t));
+  const odyssey = realm === 'odyssey';
 
   return (
     <>
       <Header
-        title={olympus ? 'Season' : 'Fallen Season'}
-        subtitle={olympus ? 'Labours for the month' : 'Labours that slipped this month'}
+        index="I"
+        title="Season"
+        subtitle={SUBTITLE[realm]}
       />
       <Stepper
         label={formatMonth(month)}
@@ -74,9 +88,9 @@ export function Season() {
       />
 
       <Section
-        title={olympus ? 'Labours' : 'Slipped Labours'}
+        title={SECTION[realm]}
         action={
-          olympus ? (
+          odyssey ? (
             <button className="btn small" onClick={() => setPreset({ level: 'season' })}>
               + Spin a Labour
             </button>
@@ -84,7 +98,7 @@ export function Season() {
         }
       >
         {labours.length === 0 ? (
-          <Empty>{olympus ? 'No Labours this Season. Spin one to begin.' : 'No Labour slipped this month.'}</Empty>
+          <Empty>{EMPTY[realm]}</Empty>
         ) : (
           labours.map((l) => (
             <LabourCard
@@ -96,17 +110,9 @@ export function Season() {
         )}
       </Section>
 
-      {!olympus ? (
-        <Section title="Fallen threads this month">
-          {fallen.length === 0 ? <Empty>Nothing fell this month.</Empty> : null}
-          {MODES.map((m) => {
-            const n = fallen.filter((t) => t.mode === m).length;
-            return n === 0 ? null : (
-              <p key={m} style={{ margin: 0 }}>
-                {GUARDIANS[m].icon} {GUARDIANS[m].name}’s fallen threads: {n}
-              </p>
-            );
-          })}
+      {realm === 'underworld' ? (
+        <Section title="Failed threads this month">
+          {fallen.length === 0 ? <Empty>Nothing fell this month.</Empty> : fallen.map((t) => <ThreadRow key={t.id} thread={t} showDate />)}
         </Section>
       ) : null}
 

@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { needsCouncil } from '../domain/rules';
+import { needsCouncil, threadState } from '../domain/rules';
 import { formatHora } from '../domain/time';
 import { CROSSING_LIMIT, type Thread } from '../domain/types';
-import { GUARDIANS } from '../guardians';
 import { useHorae } from '../context';
 
 /** Crossing coins: one ● per time Charon carried it. */
@@ -99,17 +98,16 @@ export function FallenActions({ thread }: { thread: Thread }) {
 }
 
 export function ThreadRow({ thread, showDate }: { thread: Thread; showDate?: boolean }) {
-  const { mode, cut, uncut, restore, lethe } = useHorae();
+  const { cut, uncut, restore, lethe } = useHorae();
   const [open, setOpen] = useState(false);
-  const g = GUARDIANS[thread.mode];
   const isCut = thread.cutAt !== null;
   const meta = [
     thread.horaSlot !== null ? formatHora(thread.horaSlot) : null,
-    showDate ? (thread.date ?? 'Not on a Dawn yet') : null,
+    showDate ? (thread.date ?? 'No deadline') : null,
   ].filter(Boolean);
 
   return (
-    <div className={`thread g-${thread.mode}`}>
+    <div className={`thread s-${threadState(thread)}`}>
       <div className="thread-main">
         {thread.realm === 'olympus' ? (
           <button
@@ -123,7 +121,6 @@ export function ThreadRow({ thread, showDate }: { thread: Thread; showDate?: boo
           </button>
         ) : null}
         <button className={`thread-title${isCut ? ' cut' : ''}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          {mode === 'all' ? `${g.icon} ` : ''}
           {thread.title}
           {meta.length > 0 ? <span className="thread-meta">{meta.join(' · ')}</span> : null}
         </button>

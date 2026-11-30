@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react';
+import type { ViewRealm } from './domain/rules';
 import type { DayKey, Level, Mode, Thread } from './domain/types';
 import type { SyncStatus } from './sync/useGistSync';
 
-export type ModeFilter = Mode | 'all';
-export type ViewRealm = 'olympus' | 'underworld';
+export type { ViewRealm };
+export type Theme = 'light' | 'dark';
 
 export interface SpinInput {
   title: string;
@@ -20,11 +21,14 @@ export interface HoraeValue {
   /** The current hour (0–23), for highlighting "now". */
   hour: number;
   offsetDays: number;
-  mode: ModeFilter;
-  setMode(m: ModeFilter): void;
+  /** The realm being looked through: Odyssey (in progress), Olympus (done), Underworld (failed), Chaos (all). */
   realm: ViewRealm;
   setRealm(r: ViewRealm): void;
-  inMode(t: Thread): boolean;
+  /** Does this thread belong to the realm being looked through? */
+  inView(t: Thread): boolean;
+  /** Light or dark, chosen apart from the realm. */
+  theme: Theme;
+  setTheme(t: Theme): void;
   /** Threads that descended since Charon last came. */
   charonQueue: Thread[];
   charonDue: boolean;
